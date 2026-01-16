@@ -186,8 +186,8 @@ git --version
 ### Cloning the Repository
 
 ```bash
-git clone <repository-url>
-cd OOP
+git clone git@github.com:imperionite/oop.git
+cd oop
 ```
 
 ---
