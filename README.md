@@ -216,6 +216,18 @@ Provides the user interface using Java Swing.
 
 ---
 
+## Default Credentials
+
+- **Admin**
+  Username: `admin`
+  Password: `admin123`
+
+- **Employees**
+  Username: `user-{ID}`
+  Password: `password123`
+
+---
+
 ## Locked Contracts & Files
 
 The following files define **system-wide contracts** and must not be modified casually:
