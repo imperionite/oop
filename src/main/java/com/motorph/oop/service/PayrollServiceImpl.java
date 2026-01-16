@@ -26,10 +26,10 @@ import java.math.RoundingMode;
  *
  * Hints:
  * - Use helper methods to calculate:
- *   1. SSS deduction
- *   2. PhilHealth deduction
- *   3. Pag-IBIG deduction
- *   4. Withholding tax
+ * 1. SSS deduction
+ * 2. PhilHealth deduction
+ * 3. Pag-IBIG deduction
+ * 4. Withholding tax
  * - Helper methods are optional but recommended for readability.
  * - Use BigDecimal for all monetary calculations to avoid rounding errors.
  *
@@ -38,50 +38,12 @@ import java.math.RoundingMode;
  * - TaxConstants for rates
  * - BigDecimal math
  * 
- *  * IMPORTANT:
+ * * IMPORTANT:
  * - Do NOT access UI or DAO classes
  * - Use TaxConstants ONLY for deduction values
  * - Use BigDecimal for ALL monetary values
  */
-package com.motorph.oop.service;
 
-import com.motorph.oop.model.Employee;
-import com.motorph.oop.model.Payslip;
-import com.motorph.oop.util.TaxConstants;
-import java.math.BigDecimal;
-
-/**
- * Guided Skeleton for PayrollServiceImpl
- *
- * Purpose:
- * - Implements IPayrollService
- * - Calculates employee net pay (Gross Pay - Deductions)
- * - Generates Payslip object
- *
- * Team Member Instructions:
- * 1. Read the IPayrollService interface carefully.
- * 2. Implement the calculateNetPay() method.
- * 3. Use TaxConstants for all deduction and tax calculations.
- * 4. Do NOT access CSVs or UI in this class.
- *
- * Hints:
- * - Use helper methods to calculate:
- *   1. SSS deduction
- *   2. PhilHealth deduction
- *   3. Pag-IBIG deduction
- *   4. Withholding tax
- * - Helper methods are optional but recommended for readability.
- * - Use BigDecimal for all monetary calculations to avoid rounding errors.
- *
- * Allowed Calls:
- * - Employee getters (getBasicSalary(), getHourlyRate(), etc.)
- * - TaxConstants for rates
- * - BigDecimal math
- *
- * Forbidden Calls:
- * - Any file I/O (CSV reading/writing)
- * - UI classes
- */
 public class PayrollServiceImpl implements IPayrollService {
 
     @Override
@@ -101,9 +63,9 @@ public class PayrollServiceImpl implements IPayrollService {
         // 5. Finalize Net Pay
         // slip.recalculateNetPay();
 
-        // return slip; // Return the Payslip with all values set
+        return slip; // Return the Payslip with all values set
 
-        throw new UnsupportedOperationException("Not yet implemented");
+        // throw new UnsupportedOperationException("Not yet implemented");
     }
 
     // ============================
