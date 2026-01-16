@@ -43,61 +43,90 @@ import java.math.RoundingMode;
  * - Use TaxConstants ONLY for deduction values
  * - Use BigDecimal for ALL monetary values
  */
+package com.motorph.oop.service;
+
+import com.motorph.oop.model.Employee;
+import com.motorph.oop.model.Payslip;
+import com.motorph.oop.util.TaxConstants;
+import java.math.BigDecimal;
+
+/**
+ * Guided Skeleton for PayrollServiceImpl
+ *
+ * Purpose:
+ * - Implements IPayrollService
+ * - Calculates employee net pay (Gross Pay - Deductions)
+ * - Generates Payslip object
+ *
+ * Team Member Instructions:
+ * 1. Read the IPayrollService interface carefully.
+ * 2. Implement the calculateNetPay() method.
+ * 3. Use TaxConstants for all deduction and tax calculations.
+ * 4. Do NOT access CSVs or UI in this class.
+ *
+ * Hints:
+ * - Use helper methods to calculate:
+ *   1. SSS deduction
+ *   2. PhilHealth deduction
+ *   3. Pag-IBIG deduction
+ *   4. Withholding tax
+ * - Helper methods are optional but recommended for readability.
+ * - Use BigDecimal for all monetary calculations to avoid rounding errors.
+ *
+ * Allowed Calls:
+ * - Employee getters (getBasicSalary(), getHourlyRate(), etc.)
+ * - TaxConstants for rates
+ * - BigDecimal math
+ *
+ * Forbidden Calls:
+ * - Any file I/O (CSV reading/writing)
+ * - UI classes
+ */
 public class PayrollServiceImpl implements IPayrollService {
 
     @Override
-    public Payslip calculateNetPay(Employee employee, double hoursWorked) {
+    public Payslip calculateNetPay(Employee emp, double hoursWorked) {
+        // 1. Initialize a Payslip for the employee
+        Payslip slip = new Payslip(emp.getEmployeeNumber(), emp.getFullName());
 
-        // TODO 1: Validate inputs
-        // - employee must not be null
-        // - hoursWorked must be >= 0
-        // Throw IllegalArgumentException if invalid
+        // 2. Calculate Gross Pay
+        // Formula hint: Gross = Basic Salary + (Hourly Rate * Hours Worked)
 
-        // TODO 2: Convert hoursWorked to BigDecimal
-        // Hint: Avoid using double for calculations
+        // 3. Calculate Deductions using helper methods
+        // SSS, PhilHealth, Pag-IBIG
 
-        // TODO 3: Compute Gross Pay
-        // Hint:
-        // - Use employee.getHourlyRate()
-        // - grossPay = hourlyRate * hoursWorked
+        // 4. Calculate Taxable Income and Withholding Tax
+        // Taxable Income = Gross - Total Gov Deductions
 
-        // TODO 4: Compute Government Contributions
-        // Required deductions:
-        // - SSS
-        // - PhilHealth
-        // - Pag-IBIG
-        //
-        // Hint:
-        // - Use TaxConstants
-        // - Apply caps where applicable
+        // 5. Finalize Net Pay
+        // slip.recalculateNetPay();
 
-        // TODO 5: Compute Withholding Tax
-        // Hint:
-        // - Apply simplified TRAIN tax logic
-        // - Use monthly thresholds from TaxConstants
-
-        // TODO 6: Compute Net Pay
-        // netPay = grossPay - totalDeductions
-
-        // TODO 7: Construct Payslip
-        // Populate:
-        // - Employee name
-        // - Gross salary
-        // - Total deductions
-        // - Net pay
-
-        // NOTE:
-        // - Round monetary values to 2 decimal places
-        // - Use RoundingMode.HALF_UP
+        // return slip; // Return the Payslip with all values set
 
         throw new UnsupportedOperationException("Not yet implemented");
     }
 
-    /* ==========================
-       HELPER METHODS (OPTIONAL)
-       ========================== */
+    // ============================
+    // Optional Helper Methods
+    // ============================
+    // Implement these if you want better readability
+    private BigDecimal calculateSSS(BigDecimal salary) {
+        // Hint: Use TaxConstants.SSS_EMPLOYEE_RATE & SSS_MAX_CONTRIBUTION
+        return BigDecimal.ZERO; // placeholder
+    }
 
-    // You MAY create private helper methods if it improves clarity
-    // Example:
-    // private BigDecimal computeSSS(BigDecimal grossPay) { ... }
+    private BigDecimal calculatePhilHealth(BigDecimal salary) {
+        // Hint: Apply min/max contribution logic
+        return BigDecimal.ZERO; // placeholder
+    }
+
+    private BigDecimal calculatePagIBIG(BigDecimal salary) {
+        // Hint: Contribution capped at TaxConstants.PAGIBIG_MAX_CONTRIB
+        return BigDecimal.ZERO; // placeholder
+    }
+
+    private BigDecimal calculateTax(BigDecimal taxableIncome) {
+        // Hint: Implement TRAIN law tax brackets
+        return BigDecimal.ZERO; // placeholder
+    }
 }
