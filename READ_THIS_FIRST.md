@@ -365,7 +365,7 @@ This guide explains **how to work on code locally**, follow the **branching rule
 
 ---
 
-### Core Collaboration Rules
+### 🪬 Core Collaboration Rules
 
 1. Never commit directly to `main`.
 2. Always create a feature branch.
