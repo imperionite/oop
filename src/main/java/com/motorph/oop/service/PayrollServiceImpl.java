@@ -18,7 +18,7 @@ import java.math.RoundingMode;
  * - Calculates employee net pay (Gross Pay - Deductions)
  * - Generates Payslip object
  *
- * Team Member Instructions:
+ * Instructions:
  * 1. Read the IPayrollService interface carefully.
  * 2. Implement the calculateNetPay() method.
  * 3. Use TaxConstants for all deduction and tax calculations.
@@ -42,6 +42,15 @@ import java.math.RoundingMode;
  * - Do NOT access UI or DAO classes
  * - Use TaxConstants ONLY for deduction values
  * - Use BigDecimal for ALL monetary values
+ * 
+ * - Your primary task is to implement the TODO steps in this class only.
+ * - You must NOT modify other layers (UI, Service, Model, or other DAOs).
+ * - If you see a better solution than the step-by-step TODO, you are allowed
+ * to implement it, but it must:
+ * - Work correctly
+ * - Maintain the interface/contract
+ * - Stay within this class
+ * - Focus on correctness first, then optimization or elegance.
  */
 
 public class PayrollServiceImpl implements IPayrollService {
@@ -69,9 +78,9 @@ public class PayrollServiceImpl implements IPayrollService {
     }
 
     // ============================
-    // Optional Helper Methods
+    // Helper Methods
     // ============================
-    // Implement these if you want better readability
+    // Implement these for better readability
     private BigDecimal calculateSSS(BigDecimal salary) {
         // Hint: Use TaxConstants.SSS_EMPLOYEE_RATE & SSS_MAX_CONTRIBUTION
         return BigDecimal.ZERO; // placeholder
