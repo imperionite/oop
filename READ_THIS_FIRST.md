@@ -228,8 +228,13 @@ After cloning the project:
 
 #### Windows
 
-```bat
-mvnw clean install
+```bash
+# Powershell and Command Prompt
+.\mvnw.cmd clean install
+
+# Alternative (PowerShell shorthand)
+.\mvnw clean install
+
 ```
 
 This step downloads Maven, resolves dependencies, and builds the project.
@@ -247,7 +252,12 @@ This step downloads Maven, resolves dependencies, and builds the project.
 ### Option B: Using CLI
 
 ```bash
-./mvnw exec:java
+# Powershell shorthand
+.\mvnw exec:java
+
+# Powershell & Command Prompt
+.\mvnw.cmd exec:java
+
 ```
 
 ---
@@ -497,7 +507,6 @@ This creates the remote branch and allows you to create a Pull Request.
 3. Base branch: `main`
 4. Compare branch: your feature branch
 5. Fill in the PR description:
-
    - What was changed
    - Why the change was made
    - Any notes for the reviewer
@@ -520,7 +529,6 @@ This ensures reviewers (usually the checker) are notified.
 ### During Code Review
 
 - Be ready to:
-
   - Answer questions
   - Make requested changes
 
