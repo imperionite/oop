@@ -1,62 +1,49 @@
 package com.motorph.oop.util;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
- * ⚖ Centralized repository for all government deductions and tax brackets.
- * * Purpose:
- * - Provides a single source of truth for payroll calculations.
- * - Prevents hardcoding numbers in multiple places.
- * - Makes future updates easier (change rate once, applies everywhere).
- *
- * How Team Members Should Use This:
- * - PayrollServiceImpl uses these constants for calculations.
- * - Always apply BigDecimal for monetary precision, do NOT use double.
- *
- * Key Notes:
- * - SSS_MAX_MSC: Used to cap contributions at ₱1,350.00.
- * - TAX_THRESHOLD: Monthly income thresholds for progressive tax.
+ * Payroll and tax constants used throughout the system.
+ * Centralizing these values avoids hardcoded magic numbers
+ * and provides a single place to adjust rates and rules.
  */
+
 public class TaxConstants {
 
-    // ---------------------------------------------------------
-    // SSS (Social Security System) - 2024 Rates
-    // ---------------------------------------------------------
-    public static final BigDecimal SSS_EMPLOYEE_RATE = new BigDecimal("0.045");
-    public static final BigDecimal SSS_MAX_CONTRIBUTION = new BigDecimal("1350.00");
-    public static final BigDecimal SSS_MAX_MSC = new BigDecimal("29750.00");
+    // Payroll constants
+    public static final int WORK_DAYS_PER_MONTH = 26;
+    public static final int HOURS_PER_DAY = 8;
 
-    // ---------------------------------------------------------
-    // PhilHealth - 5% total (2.5% Employee Share)
-    // ---------------------------------------------------------
-    public static final BigDecimal PHILHEALTH_EMPLOYEE_RATE = new BigDecimal("0.025");
-    public static final BigDecimal PHILHEALTH_MIN_CONTRIB = new BigDecimal("250.00");
-    public static final BigDecimal PHILHEALTH_MAX_CONTRIB = new BigDecimal("2500.00");
+    // SSS contribution rate (12%). Used as a base percentage in SSS calculation.
+    public static final BigDecimal SSS_RATE = new BigDecimal("0.12");
 
-    // ---------------------------------------------------------
-    // Pag-IBIG - 2% capped at ₱200
-    // ---------------------------------------------------------
-    public static final BigDecimal PAGIBIG_RATE = new BigDecimal("0.02");
-    public static final BigDecimal PAGIBIG_MAX_CONTRIB = new BigDecimal("200.00");
+    // SSS: Employee share 4.5% (capped)
+    public static BigDecimal calculateSSS(BigDecimal monthlySalary) {
+        BigDecimal sssRate = new BigDecimal("0.045");
+        BigDecimal contribution = monthlySalary.multiply(sssRate).setScale(2, RoundingMode.HALF_UP);
+        return contribution.min(new BigDecimal("1350")); // SSS cap
+    }
 
-    // ---------------------------------------------------------
-    // TRAIN Law Tax Brackets (Monthly Taxable Income)
-    // ---------------------------------------------------------
+    // PhilHealth: 2.5% shared (employee portion)
+    public static BigDecimal calculatePhilHealth(BigDecimal monthlySalary) {
+        BigDecimal phRate = new BigDecimal("0.025");
+        BigDecimal contribution = monthlySalary.multiply(phRate).setScale(2, RoundingMode.HALF_UP);
+        return contribution.min(new BigDecimal("2500")).max(new BigDecimal("250"));
+    }
 
-    // Bracket 1: 0 - 20,833 (0%)
-    public static final BigDecimal TAX_THRESHOLD_1 = new BigDecimal("20833.00");
+    // Pag-IBIG: 2% capped at ₱100
+    public static BigDecimal calculatePagIBIG(BigDecimal monthlySalary) {
+        BigDecimal pagibigRate = new BigDecimal("0.02");
+        BigDecimal contribution = monthlySalary.multiply(pagibigRate).setScale(2, RoundingMode.HALF_UP);
+        return contribution.min(new BigDecimal("100"));
+    }
 
-    // Bracket 2: 20,833 - 33,332 (15% of excess over 20,833)
-    public static final BigDecimal TAX_THRESHOLD_2 = new BigDecimal("33333.00");
-    public static final BigDecimal TAX_RATE_2 = new BigDecimal("0.15");
-
-    // Bracket 3: 33,333 - 66,666 (1,875 + 20% of excess over 33,333)
-    public static final BigDecimal TAX_THRESHOLD_3 = new BigDecimal("66667.00");
-    public static final BigDecimal TAX_BASE_3 = new BigDecimal("1875.00");
-    public static final BigDecimal TAX_RATE_3 = new BigDecimal("0.20");
-
-    // Bracket 4: 66,667 - 166,666 (8,541.67 + 25% of excess over 66,667)
-    public static final BigDecimal TAX_THRESHOLD_4 = new BigDecimal("166667.00");
-    public static final BigDecimal TAX_BASE_4 = new BigDecimal("8541.67");
-    public static final BigDecimal TAX_RATE_4 = new BigDecimal("0.25");
+    // Simplified TRAIN Law Tax (0-30%)
+    public static BigDecimal calculateTax(BigDecimal taxableIncome) {
+        if (taxableIncome.compareTo(new BigDecimal("25000")) < 0)
+            return BigDecimal.ZERO;
+        BigDecimal tax = taxableIncome.multiply(new BigDecimal("0.15")).setScale(2, RoundingMode.HALF_UP);
+        return tax.min(new BigDecimal("5000")); // Demo cap
+    }
 }
