@@ -3,32 +3,31 @@ package com.motorph.oop.model;
 import java.math.BigDecimal;
 
 /**
- * TODO:
  * Concrete Employee implementation representing a regular employee.
- *
+ * 
  * Purpose:
  * - Enforces fixed-salary payroll behavior
+ * - Regular employees receive their basic salary regardless of hours worked
  */
 public class RegularEmployee extends Employee {
 
     @Override
     public BigDecimal calculateGrossSalary(Employee emp, double payrollHours) {
         /**
-         * TODO:
-         * - Ignore hours worked
-         * - Always return the employee's basic salary
+         * Regular employees have fixed salary.
+         * We ignore the hours worked and just return the basic salary.
          */
-        return BigDecimal.ZERO;
+        return emp.getBasicSalary();
     }
 
     @Override
     public int getDaysWorked(double hours) {
         /**
-         * TODO:
-         * - Convert total hours worked into days
-         * - Assume a standard 8-hour workday
-         * - Round the result to the nearest whole number
+         * Convert hours to days.
+         * Standard workday = 8 hours
+         * Round to nearest whole number
          */
-        return 0;
+        double days = hours / 8.0;
+        return (int) Math.round(days);
     }
 }
