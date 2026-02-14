@@ -1,26 +1,5 @@
 # READ THIS FIRST
 
-**Employee & Payroll System – Developer Onboarding Guide**
-
-> ⚠️ **Read this document completely before editing any code.**
-> This project is intentionally structured to allow parallel development.
-> Ignoring these rules may break the system for everyone.
-
----
-
-## What Kind of Project Is This?
-
-This is an **Object-Oriented Programming (OOP) academic project** designed with:
-
-- Interfaces (contracts)
-- Clear separation of responsibilities
-- Minimal coupling between components
-
-You are **not expected to understand everything at once**.
-You are expected to **be mindful about the boundaries**.
-
----
-
 ## How This Project Is Designed to Work
 
 ### High-Level Rule
@@ -94,52 +73,6 @@ If you are unsure → **ask the lead before editing**.
 📌 Changing them affects everyone.
 
 ---
-
-## Why Interfaces Are Important
-
-Interfaces allow us to:
-
-- Work independently
-- Test our code without waiting for others
-- Replace implementations later (CSV → Database)
-
-If you **change an interface**, all other layers may break.
-
----
-
-## What NOT to Do
-
-- Do NOT put logic in the UI
-- Do NOT read CSV files from services
-- Do NOT calculate payroll inside models
-- Do NOT calculate payroll inside models
-- Do NOT hardcode tax values
-- Do NOT “just try something” in locked files
-
-If something feels unclear — **ask first**.
-
----
-
-## How to Know If You’re Doing It Right
-
-You are doing it correctly if:
-
-- Your class compiles by itself
-- You only touched your assigned file
-- You followed the interface exactly
-- You did not copy logic from the UI
-- You comment your work clearly
-
----
-
-## If You Are Stuck
-
-Do this in order:
-
-1. Re-read the interface
-2. Re-read the JavaDoc
-3. Check similar methods in the skeleton
-4. Ask the lead with a \*_specific question_
 
 ## Technical Collaboration Guide
 
