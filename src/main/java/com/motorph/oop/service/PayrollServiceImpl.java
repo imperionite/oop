@@ -1,110 +1,76 @@
 package com.motorph.oop.service;
 
 import com.motorph.oop.model.Employee;
+
 import com.motorph.oop.model.Payslip;
+
 import com.motorph.oop.util.TaxConstants;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 public class PayrollServiceImpl implements IPayrollService {
 
     @Override
     public Payslip calculateNetPay(Employee emp, double payrollHours, String selectedMonth) {
+        Payslip slip = new Payslip(emp.getEmployeeNumber(), emp.getFullName());
+        slip.setTotalHours(payrollHours);
 
-        Payslip payslip = new Payslip(emp.getEmployeeNumber(), emp.getFullName());
-
-        payslip.setTotalHours(payrollHours);
-
-        if (emp == null) {
-            throw new IllegalArgumentException("Employee must not be null.");
+        // Probationary with 0 hours → no pay, no deductions, no benefits
+        if (payrollHours == 0.0 && !emp.getStatus().toLowerCase().contains("regular")) {
+            slip.setBasePay(BigDecimal.ZERO);
+            slip.setGrossSalary(BigDecimal.ZERO);
+            slip.setTotalBenefits(BigDecimal.ZERO);
+            slip.setSssDeduction(BigDecimal.ZERO);
+            slip.setPhilhealthDeduction(BigDecimal.ZERO);
+            slip.setPagibigDeduction(BigDecimal.ZERO);
+            slip.setTaxDeduction(BigDecimal.ZERO);
+            slip.setTotalDeductions(BigDecimal.ZERO);
+            slip.setNetPay(BigDecimal.ZERO);
+            slip.setPayPeriod(selectedMonth);
+            slip.setPayslipNo("31-" + selectedMonth.replace(" ", "-"));
+            return slip;
         }
-        if (payrollHours < 0) {
-            throw new IllegalArgumentException("Payroll hours must not be negative.");
-        }
-        if (selectedMonth == null || selectedMonth.trim().isEmpty()) {
-            throw new IllegalArgumentException("Pay period must not be empty.");
-        }        
 
-        BigDecimal basePay;
-        BigDecimal benefits;
-
-        if (emp.getStatus() != null && emp.getStatus().equalsIgnoreCase("Probationary")) {
-            // Probationary employees are paid hourly: hourly rate × hours worked
-            basePay = emp.getHourlyRate()
-                    .multiply(BigDecimal.valueOf(payrollHours))
-                    .setScale(2, RoundingMode.HALF_UP);
-
-            // Benefits are differentiated for probationary employees (set to 0 in this implementation)
-            benefits = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal grossSalary;
+        if (emp.getStatus().toLowerCase().contains("regular")) {
+            // Regular: semi‑monthly (50% of monthly basic salary)
+            grossSalary = emp.getBasicSalary().multiply(BigDecimal.valueOf(0.5));
         } else {
-            // Regular employees are paid semi-monthly: monthly basic salary ÷ 2
-            basePay = emp.getBasicSalary()
-                    .divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
-
-            // Store semi-monthly gross inside employee record if the model supports it
-            emp.setGrossSemiMonthly(basePay);
-
-            // Regular employees receive total benefits/allowances
-            benefits = emp.getTotalBenefits().setScale(2, RoundingMode.HALF_UP);
+            // Probationary: hourly rate × actual hours
+            grossSalary = emp.getHourlyRate().multiply(BigDecimal.valueOf(payrollHours));
         }
 
-        // Gross salary in the payslip represents total earnings for the period (base pay + benefits)
-        BigDecimal grossSalary = basePay.add(benefits).setScale(2, RoundingMode.HALF_UP);
+        // Deductions based on gross salary
+        BigDecimal sssDeduction = TaxConstants.calculateSSS(grossSalary);
+        BigDecimal philhealthDeduction = TaxConstants.calculatePhilHealth(grossSalary);
+        BigDecimal pagibigDeduction = TaxConstants.calculatePagIBIG(grossSalary);
+        BigDecimal taxDeduction = TaxConstants.calculateTax(grossSalary);
 
-
-        BigDecimal monthlyBaseForDeductions = emp.getBasicSalary();
-
-        BigDecimal sss = TaxConstants.calculateSSS(monthlyBaseForDeductions)
-                .divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
-
-        BigDecimal philHealth = TaxConstants.calculatePhilHealth(monthlyBaseForDeductions)
-                .divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
-
-        BigDecimal pagibig = TaxConstants.calculatePagIBIG(monthlyBaseForDeductions)
-                .divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
-
-        BigDecimal tax = TaxConstants.calculateTax(monthlyBaseForDeductions)
-                .divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
-      
-        // Calculate total deductions and net pay
-      
-        BigDecimal totalDeductions = sss
-                .add(philHealth)
-                .add(pagibig)
-                .add(tax)
-                .setScale(2, RoundingMode.HALF_UP);
-
+        BigDecimal totalDeductions = sssDeduction
+                .add(philhealthDeduction)
+                .add(pagibigDeduction)
+                .add(taxDeduction);
         BigDecimal netPay = grossSalary
                 .subtract(totalDeductions)
-                .setScale(2, RoundingMode.HALF_UP);
+                .add(emp.getTotalBenefits());
 
-        payslip.setBasePay(basePay);
-        payslip.setTotalBenefits(benefits);
-        payslip.setGrossSalary(grossSalary);
+        slip.setBasePay(emp.getBasicSalary());
+        slip.setGrossSalary(grossSalary);
+        slip.setTotalBenefits(emp.getTotalBenefits());
+        slip.setSssDeduction(sssDeduction);
+        slip.setPhilhealthDeduction(philhealthDeduction);
+        slip.setPagibigDeduction(pagibigDeduction);
+        slip.setTaxDeduction(taxDeduction);
+        slip.setTotalDeductions(totalDeductions);
+        slip.setNetPay(netPay);
 
-        payslip.setSssDeduction(sss);
-        payslip.setPhilhealthDeduction(philHealth);
-        payslip.setPagibigDeduction(pagibig);
-        payslip.setTaxDeduction(tax);
-
-        payslip.setTotalDeductions(totalDeductions);
-        payslip.setNetPay(netPay);
-
-        payslip.setPayPeriod(selectedMonth);
-        payslip.setPayslipNo(selectedMonth + "-" + emp.getEmployeeNumber());
-
-        // TODO: Return the completed Payslip
-        return payslip;
+        slip.setPayPeriod(selectedMonth);
+        slip.setPayslipNo("31-" + selectedMonth.replace(" ", "-"));
+        return slip;
     }
 
     @Override
     public int getDaysWorked(double hours) {
-
-        //Implement conversion from hours to days
-       if (hours < 0) {
-            throw new IllegalArgumentException("Hours must not be negative.");
-        }
-        return (int) (hours / TaxConstants.HOURS_PER_DAY);
+        return (int) Math.round(hours / 8.0); // 8-hour workday
     }
 
 }

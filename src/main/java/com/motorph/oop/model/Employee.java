@@ -265,7 +265,7 @@ public abstract class Employee implements IPayrollContract {
 
     @Override
     public BigDecimal calculateDeductions(Employee emp) {
-        BigDecimal gross = emp.getBasicSalary(); 
+        BigDecimal gross = emp.getBasicSalary();
         return TaxConstants.calculateSSS(gross)
                 .add(TaxConstants.calculatePhilHealth(gross))
                 .add(TaxConstants.calculatePagIBIG(gross))

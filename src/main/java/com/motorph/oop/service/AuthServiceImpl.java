@@ -44,7 +44,8 @@ public class AuthServiceImpl extends BaseCsvService implements IAuthService {
     @Override
     protected void handleRecord(String[] data) {
         // Checks CSV record against input credentials
-        if (data.length < 3) return;
+        if (data.length < 3)
+            return;
 
         String csvUsername = data[0].trim();
         String csvHash = data[1].trim();
@@ -59,7 +60,8 @@ public class AuthServiceImpl extends BaseCsvService implements IAuthService {
     }
 
     private String extractEmployeeId(String username) {
-        if (username.contains("-")) return username.split("-", 2)[1];
+        if (username.contains("-"))
+            return username.split("-", 2)[1];
         return "0";
     }
 
@@ -75,7 +77,8 @@ public class AuthServiceImpl extends BaseCsvService implements IAuthService {
 
     private String bytesToHex(byte[] bytes) {
         StringBuilder sb = new StringBuilder();
-        for (byte b : bytes) sb.append(String.format("%02x", b));
+        for (byte b : bytes)
+            sb.append(String.format("%02x", b));
         return sb.toString();
     }
 }
