@@ -20,7 +20,7 @@ This project is designed not only to meet functional requirements, but also to *
 
 ## Overview
 
-The MotorPH Payroll System manages:
+The Payroll System manages:
 
 - Employee records
 - Payroll computation
