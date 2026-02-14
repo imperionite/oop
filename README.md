@@ -1,33 +1,63 @@
 # OOP
 
-The **OOP** is a Java-based desktop application that manages employee records, authentication, and payroll computation.
+The **oop** is a Java-based desktop application that manages employee records, authentication, and payroll computation.
 
 This project is designed not only to meet functional requirements, but also to **demonstrate proper Object-Oriented Programming (OOP) practices**, including:
 
+- Abstraction
+- Encapsulation
+- Inheritance
+- Polymorphism
+- Service Layer Architecture
+- Role-based access modeling
 - Interface-based programming
 - Contract-based architecture
-- Separation of concerns
 - Dependency inversion
 - Safe parallel development
-
-The system is intentionally structured so that **group members can work independently** without waiting for each other’s code to be completed.
+- Clean separation of business logic and domain models
 
 ---
 
-## Why This Project Is Structured This Way
+## Overview
 
-This project was designed with the assumption that:
+The MotorPH Payroll System manages:
 
-- Team members are **new to programming**
-- Course requirements may **change over time**
-- Code must remain understandable even without verbal explanation
+- Employee records
+- Payroll computation
+- Government-mandated deductions (SSS, PhilHealth, Pag-IBIG, Tax)
+- Employment classification (Regular / Probationary)
+- Role-based access modeling (HR, Payroll, Employee)
 
-Therefore:
+The system was built with maintainability, scalability, and clean architecture in mind.
 
-- **Interfaces define rules**
-- **Implementations may change**
-- **Domain models are locked**
-- **Documentation explains the “big picture”**
+### Core Branches
+
+[ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Setup
+This branch contains the foundational setup and ramp-up code for the Java Payroll System, establishing the core architecture and demonstrating key OOP principles—inheritance, polymorphism, encapsulation, and abstraction—through the Employee class hierarchy, service interfaces, and data access layer. It implements basic payroll and employment logic while modeling system roles selectively for simplicity. This milestone serves as the groundwork for the formal coding and feature development planned in the next milestone.
+
+---
+
+## Core OOP Principles Demonstrated
+
+### 1. Abstraction
+
+- Interfaces separate the UI from business logic and allow flexible service implementations.
+- `Employee` is an abstract base class.
+
+### 2. Encapsulation
+
+- All employee data is private/protected.
+- Sensitive fields like salary are accessed through controlled methods.
+
+### 3. Inheritance
+
+- `HRUser`, `PayrollUser`, and `RegularEmployee` extend `Employee`. These represent system access roles.
+- `BaseCsvService` provides common CSV reading logic that subclasses inherit and customize via handleRecord().
+
+### 4. Polymorphism
+
+- Services operate dynamically on `Employee` subtypes.
+- `BaseCsvService` reference can dynamically call subclass `handleRecord()` methods at runtime.
 
 ---
 
@@ -76,143 +106,37 @@ com.motorph.oop
 
 ---
 
-## Packages
+## Limitations
 
-### `app` — Application Bootstrap
+> ⚠ These are important to set realistic expectations for this project.
 
-**Purpose:**
-Coordinates application startup and dependency injection.
+1. **Data Storage:**
+   - Uses CSV files (`employees.csv`, `credentials.csv`)
+   - No database support
+   - Concurrency issues may occur if multiple users try to modify data at the same time
 
-**Key File:**
+2. **Payroll Calculations:**
+   - Government deductions use static constants (`TaxConstants`)
+   - Tax brackets are simplified for demonstration
+   - Does not handle all real-world edge cases (e.g., allowances, bonuses, retroactive adjustments)
 
-- `Main.java`
+3. **User Interface:**
+   - Desktop Swing-based only
+   - No responsive design
+   - Limited error handling and input validation in UI
 
-**Responsibilities:**
+4. **Authentication:**
+   - CSV-based passwords (hashed)
+   - Emergency admin access is hardcoded (`admin/admin123`)
+   - Not secure for production environments
 
-- Sets UI look and feel
-- Instantiates implementations
-- Injects dependencies into the UI
-- Launches the application on the Swing EDT
+5. **Scalability:**
+   - Designed for small datasets (e.g., <100 employees)
+   - Performance may degrade for large CSV files
 
-**Must NOT:**
-
-- Perform business logic
-- Read files
-- Authenticate users
-- Calculate payroll
-
----
-
-### `dao` — Data Access Layer
-
-**Purpose:**
-Handles persistent storage and retrieval of employee data.
-
-**Files:**
-
-- `IEmployeeDao` — DAO contract
-- `EmployeeDaoImpl` — CSV-based implementation
-
-**Responsibilities:**
-
-- Read `employees.csv`
-- Convert CSV rows into `Employee` objects
-- Perform CRUD operations
-
-**Must NOT:**
-
-- Perform payroll calculations
-- Apply UI filtering
-- Enforce business rules
-
----
-
-### `model` — Domain Models (LOCKED)
-
-**Purpose:**
-Defines the shared data structures used across the entire system.
-
-**Files:**
-
-- `Employee` — Employee data and basic invariants
-- `Payslip` — Payroll calculation result
-- `User` — Immutable authenticated user (RBAC)
-
-**Key Characteristics:**
-
-- Defensive programming
-- Validation at object boundaries
-- Null-safe monetary values
-- Minimal, local business logic only
-
-⚠ **These files are locked. Changes require justification and documentation.**
-
----
-
-### `service` — Business Logic Layer
-
-#### Authentication
-
-- `IAuthService`
-- `AuthServiceImpl` (Lead-owned)
-
-Handles:
-
-- Credential verification
-- Password hashing
-- Role-based access control
-
-#### Payroll
-
-- `IPayrollService`
-- `PayrollServiceImpl`
-
-Handles:
-
-- Gross pay calculation
-- Government deductions (SSS, PhilHealth, Pag-IBIG)
-- Withholding tax
-- Payslip generation
-
-**Services must NOT:**
-
-- Access UI components
-- Read CSV files directly
-- Modify domain identifiers
-
----
-
-### `util` — Shared Utilities
-
-**Purpose:**
-Holds constants and formulas shared across services.
-
-**Example:**
-
-- `TaxConstants`
-
-Used exclusively by:
-
-- Payroll-related services
-
----
-
-### `view` — Presentation Layer
-
-**Purpose:**
-Provides the user interface using Java Swing.
-
-**Responsibilities:**
-
-- Display data
-- Capture user input
-- Call services through interfaces
-
-**Must NOT:**
-
-- Contain business logic
-- Perform calculations
-- Access files directly
+6. **Parallel Development Risks:**
+   - Misalignment with interface contracts may cause runtime errors
+   - Requires strict adherence to the “COLLABORATION” rules
 
 ---
 
@@ -228,146 +152,11 @@ Provides the user interface using Java Swing.
 
 ---
 
-## Locked Contracts & Files
+## Learning Focus
 
-The following files define **system-wide contracts** and must not be modified casually:
+This project was built to deeply understand:
 
-### Interfaces
-
-- `IEmployeeDao`
-- `IPayrollService`
-- `IAuthService`
-
-### Domain Models
-
-- `Employee`
-- `Payslip`
-- `User`
-
-#### 📌 Locked Files Policy
-
-- **Do not edit locked files without lead approval.**
-- **Do not bypass interface contracts.**
-- If you need to **update locked files or files outside your assignment**:
-
-  1. Create a **Pull Request (PR)** if using version control, or
-  2. Send a **message in the Group Chat (GC)** explaining:
-
-     - What you intend to change
-     - Why the change is necessary
-     - Potential impact on others
-
----
-
-## How to Work on This Project (For Group Members)
-
-### Step 1: Identify Your Assignment
-
-Each member works on a **single layer**:
-
-- DAO
-- Payroll
-- Authentication
-- UI
-
-### Step 2: Read the Interface First
-
-Before coding:
-
-- Read the interface
-- Understand input/output expectations
-- Do not assume behavior beyond the contract
-
-### Step 3: Implement Only Your Assigned Class
-
-- Do not modify locked files
-- Do not add logic outside your layer
-- Use provided skeletons as guidance
-
-### Step 4: Test in Isolation
-
-Because contracts are stable:
-
-- You can test your implementation independently
-- You do not need other members’ code to be complete
-
----
-
-## What You Must NOT Change
-
-To protect the architecture:
-
-- Do not bypass interfaces
-- Do not add logic to models
-- Do not mix UI and business logic
-- Do not hardcode tax values outside `TaxConstants`
-- Do not modify locked files without approval
-
----
-
-## How This Project Can Evolve
-
-Possible future changes:
-
-- CSV → Database
-- Console → Full GUI
-- Additional employee roles
-- More detailed payroll reports
-
-Expected to remain stable:
-
-- Interfaces
-- Domain models
-- Architectural layering
-
----
-
-## Limitations
-
-> ⚠ These are important to set realistic expectations for this project.
-
-1. **Data Storage:**
-
-   - Uses CSV files (`employees.csv`, `credentials.csv`)
-   - No database support
-   - Concurrency issues may occur if multiple users try to modify data at the same time
-
-2. **Payroll Calculations:**
-
-   - Government deductions use static constants (`TaxConstants`)
-   - Tax brackets are simplified for demonstration
-   - Does not handle all real-world edge cases (e.g., allowances, bonuses, retroactive adjustments)
-
-3. **User Interface:**
-
-   - Desktop Swing-based only
-   - No responsive design
-   - Limited error handling and input validation in UI
-
-4. **Authentication:**
-
-   - CSV-based passwords (hashed)
-   - Emergency admin access is hardcoded (`admin/admin123`)
-   - Not secure for production environments
-
-5. **Scalability:**
-
-   - Designed for small datasets (e.g., <100 employees)
-   - Performance may degrade for large CSV files
-
-6. **Parallel Development Risks:**
-
-   - Misalignment with interface contracts may cause runtime errors
-   - Requires strict adherence to the “READ THIS FIRST” rules
-
----
-
-## Academic Alignment
-
-This project demonstrates:
-
-- **Encapsulation** — Domain models protect their state
-- **Abstraction** — Interfaces define system behavior
-- **Polymorphism** — UI depends on interchangeable implementations
-- **Dependency Inversion** — High-level modules depend on abstractions
-- **Single Responsibility Principle** — Each package has one role
+- Academic OOP modeling (CRC-driven design)
+- Real-world architectural tradeoffs
+- Clean service-layer implementation
+- Separation of employment rules vs access roles
