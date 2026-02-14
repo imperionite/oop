@@ -136,5 +136,5 @@ com.motorph.oop
   Password: `admin123`
 
 - **Employees**
-  Username: `user-{ID}`
+  Username: `user-{employee #}`
   Password: `password123`
