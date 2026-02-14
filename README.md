@@ -150,13 +150,3 @@ com.motorph.oop
   Username: `user-{ID}`
   Password: `password123`
 
----
-
-## Learning Focus
-
-This project was built to deeply understand:
-
-- Academic OOP modeling (CRC-driven design)
-- Real-world architectural tradeoffs
-- Clean service-layer implementation
-- Separation of employment rules vs access roles
