@@ -15,7 +15,8 @@ public class AuthorizationServiceImpl implements IAuthorizationService {
     @Override
     public boolean canCalculatePayrollFor(User user, String targetEmployeeId) {
         // Payroll users can calculate any; HR only their own; employees only self
-        if (user.isPayroll()) return true;
+        if (user.isPayroll())
+            return true;
         if (user.isEmployee() || user.isHR())
             return user.getEmployeeId().equals(targetEmployeeId);
         return false;

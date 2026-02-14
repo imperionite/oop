@@ -18,19 +18,7 @@ This project is designed not only to meet functional requirements, but also to *
 
 ---
 
-## Overview
-
-The Payroll System manages:
-
-- Employee records
-- Payroll computation
-- Government-mandated deductions (SSS, PhilHealth, Pag-IBIG, Tax)
-- Employment classification (Regular / Probationary)
-- Role-based access modeling (HR, Payroll, Employee)
-
-The system was built with maintainability, scalability, and clean architecture in mind.
-
-### Core Branches
+## Core Branches
 
 [ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Setup
 
