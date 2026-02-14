@@ -33,6 +33,7 @@ The system was built with maintainability, scalability, and clean architecture i
 ### Core Branches
 
 [ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Setup
+
 This branch contains the foundational setup and ramp-up code for the Java Payroll System, establishing the core architecture and demonstrating key OOP principles—inheritance, polymorphism, encapsulation, and abstraction—through the Employee class hierarchy, service interfaces, and data access layer. It implements basic payroll and employment logic while modeling system roles selectively for simplicity. This milestone serves as the groundwork for the formal coding and feature development planned in the next milestone.
 
 ---
@@ -149,4 +150,3 @@ com.motorph.oop
 - **Employees**
   Username: `user-{ID}`
   Password: `password123`
-
