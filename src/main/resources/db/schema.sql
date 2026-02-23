@@ -1,0 +1,36 @@
+CREATE TABLE IF NOT EXISTS employees (
+    employee_number VARCHAR(20) PRIMARY KEY,
+    last_name VARCHAR(50),
+    first_name VARCHAR(50),
+    birthday DATE,
+    address VARCHAR(200),
+    phone_number VARCHAR(20),
+    sss_number VARCHAR(20),
+    philhealth_number VARCHAR(20),
+    tin_number VARCHAR(20),
+    pagibig_number VARCHAR(20),
+    status VARCHAR(20),
+    position VARCHAR(50),
+    supervisor VARCHAR(100),
+    basic_salary DECIMAL(10,2),
+    rice_subsidy DECIMAL(10,2),
+    phone_allowance DECIMAL(10,2),
+    clothing_allowance DECIMAL(10,2),
+    gross_semi_monthly DECIMAL(10,2),
+    hourly_rate DECIMAL(10,2)
+);
+
+CREATE TABLE IF NOT EXISTS attendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_number VARCHAR(20),
+    date DATE,
+    log_in TIME,
+    log_out TIME,
+    FOREIGN KEY (employee_number) REFERENCES employees(employee_number)
+);
+
+CREATE TABLE IF NOT EXISTS users (
+    username VARCHAR(50) PRIMARY KEY,
+    password_hash VARCHAR(64),
+    role VARCHAR(20)
+);
