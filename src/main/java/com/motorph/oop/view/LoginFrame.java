@@ -1,121 +1,94 @@
 package com.motorph.oop.view;
 
-import com.motorph.oop.dao.EmployeeDaoImpl;
-import com.motorph.oop.dao.IEmployeeDao;
-import com.motorph.oop.model.User;
-import com.motorph.oop.service.AttendanceServiceImpl;
-import com.motorph.oop.service.AuthServiceImpl;
-import com.motorph.oop.service.AuthorizationServiceImpl;
-import com.motorph.oop.service.IAttendanceService;
-import com.motorph.oop.service.IAuthorizationService;
-import com.motorph.oop.service.IPayrollService;
-import com.motorph.oop.service.PayrollServiceImpl;
+import com.motorph.oop.dao.H2UserDao;
 
 import javax.swing.*;
 import java.awt.*;
 
-/**
- * Login UI frame for MotorPH Payroll System.
- * Handles authentication input and launches MainFrame on successful login.
- */
 public class LoginFrame extends JFrame {
+    private JTextField txtUsername;
+    private JPasswordField txtPassword;
+    private H2UserDao userDao = new H2UserDao();
 
-    private IEmployeeDao employeeDao;
-    private IPayrollService payrollService;
-    private IAuthorizationService authorizationService;
-    private IAttendanceService attendanceService;
-    private AuthServiceImpl authService;
-
-    /** Default constructor initializes services and UI */
     public LoginFrame() {
-        this.authService = new AuthServiceImpl();
-        this.employeeDao = new EmployeeDaoImpl();
-        this.payrollService = new PayrollServiceImpl();
-        this.authorizationService = new AuthorizationServiceImpl();
-        this.attendanceService = new AttendanceServiceImpl();
-        initUI();
+        setupUI();
     }
 
-    /** Sets up Swing UI components and layout */
-    private void initUI() {
-        setTitle("MotorPH Payroll System - Login");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(400, 300);
+    private void setupUI() {
+        setTitle("MotorPH Security Portal");
+        setSize(400, 500);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
 
-        JPanel panel = new JPanel(new GridBagLayout());
+        JPanel header = new JPanel();
+        header.setBackground(new Color(44, 62, 80));
+        header.setPreferredSize(new Dimension(0, 100));
+        JLabel lblTitle = new JLabel("MotorPH Payroll & HRIS AUTH");
+        lblTitle.setForeground(Color.WHITE);
+        lblTitle.setFont(new Font("SansSerif", Font.BOLD, 24));
+        header.add(lblTitle);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBackground(Color.WHITE);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Title
-        JLabel titleLabel = new JLabel("MotorPH Payroll System", JLabel.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        txtUsername = new JTextField(15);
+        txtPassword = new JPasswordField(15);
+        JButton btnLogin = new JButton("Login to Dashboard");
+
+        btnLogin.setBackground(new Color(52, 152, 219));
+        btnLogin.setForeground(Color.WHITE);
+        btnLogin.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnLogin.setOpaque(true);
+        btnLogin.setBorderPainted(false);
+
         gbc.gridx = 0;
         gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        panel.add(titleLabel, gbc);
-
-        // Username field
-        JLabel userLabel = new JLabel("Username:");
-        gbc.gridx = 0;
+        form.add(new JLabel("Username:"), gbc);
         gbc.gridy = 1;
-        gbc.gridwidth = 1;
-        panel.add(userLabel, gbc);
-
-        JTextField usernameField = new JTextField(15);
-        gbc.gridx = 1;
-        gbc.gridy = 1;
-        panel.add(usernameField, gbc);
-
-        // Password field
-        JLabel passLabel = new JLabel("Password:");
-        gbc.gridx = 0;
+        form.add(txtUsername, gbc);
         gbc.gridy = 2;
-        panel.add(passLabel, gbc);
-
-        JPasswordField passwordField = new JPasswordField(15);
-        gbc.gridx = 1;
-        gbc.gridy = 2;
-        panel.add(passwordField, gbc);
-
-        // Login button triggers authentication
-        JButton loginBtn = new JButton("Login");
-        loginBtn.addActionListener(e -> attemptLogin(usernameField, passwordField));
-        gbc.gridx = 0;
+        form.add(new JLabel("Password:"), gbc);
         gbc.gridy = 3;
-        gbc.gridwidth = 2;
-        panel.add(loginBtn, gbc);
-
-        // Emergency admin hint
-        JLabel adminHint = new JLabel("Admin: admin/admin123", JLabel.CENTER);
-        adminHint.setFont(new Font("Arial", Font.ITALIC, 10));
+        form.add(txtPassword, gbc);
         gbc.gridy = 4;
-        panel.add(adminHint, gbc);
+        gbc.insets = new Insets(30, 10, 10, 10);
+        form.add(btnLogin, gbc);
 
-        add(panel);
+        add(header, BorderLayout.NORTH);
+        add(form, BorderLayout.CENTER);
+
+        btnLogin.addActionListener(e -> performLogin());
     }
 
-    /**
-     * Attempts login using AuthService.
-     * Opens MainFrame on success or shows error dialog.
-     */
-    private void attemptLogin(JTextField usernameField, JPasswordField passwordField) {
-        String username = usernameField.getText().trim();
-        String password = new String(passwordField.getPassword()).trim();
+    private void performLogin() {
+        String user = txtUsername.getText().trim();
+        String pass = new String(txtPassword.getPassword());
+        String role = userDao.authenticate(user, pass);
 
-        if (username.isEmpty() || password.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter username and password");
-            return;
-        }
+        if (role != null) {
+            // Extract the Employee ID from the username (e.g., "user-1001" -> "1001")
+            String empId = "";
+            if (user.contains("-")) {
+                empId = user.split("-")[1];
+            } else {
+                empId = user; // fallback
+            }
 
-        User user = authService.authenticate(username, password);
-        if (user != null) {
-            dispose(); // Close login window
-            new MainFrame(user, employeeDao, payrollService, authorizationService, attendanceService)
-                    .setVisible(true); // Launch main app
+            JOptionPane.showMessageDialog(this, "Login Successful! Role: " + role);
+            this.dispose();
+
+            // Pass BOTH role and ID to the MainFrame
+            new MainFrame(role, empId).setVisible(true);
         } else {
-            JOptionPane.showMessageDialog(this, "Invalid credentials");
-            passwordField.setText("");
+            JOptionPane.showMessageDialog(this, "Invalid Credentials.", "Security Alert", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
     }
 }
