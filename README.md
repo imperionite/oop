@@ -48,8 +48,7 @@ This project demonstrates strong **Object-Oriented Programming (OOP)** practices
 ## Core Branch
 
 **Branch:**
-`ms1` – Core Architecture & OOP Setup
-[https://github.com/imperionite/oop/tree/ms1](https://github.com/imperionite/oop/tree/ms1)
+[ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Setup
 
 This branch establishes:
 
