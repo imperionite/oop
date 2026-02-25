@@ -1,140 +1,423 @@
 # OOP
 
-The **oop** is a Java-based desktop application that manages employee records, authentication, and payroll computation.
+## Table of Contents
 
-This project is designed not only to meet functional requirements, but also to **demonstrate proper Object-Oriented Programming (OOP) practices**, including:
+1. [Project Overview](#project-overview)
+2. [Core Branch](#core-branch)
+3. [Architecture & Design Principles](#architecture--design-principles)
+4. [Implemented Features](#implemented-features)
+   - 4.1 [Authentication Mechanism](#authentication-mechanism)
+   - 4.2 [Seeders (Credential Initialization)](#seeders-credential-initialization)
+   - 4.3 [H2 Database Integration](#h2-database-integration)
+   - 4.4 [Roles Identified](#roles-identified)
+   - 4.5 [Employee Structure & Attributes](#employee-structure--attributes)
+   - 4.6 [CRUD Functionality (CSV-Based)](#crud-functionality-csv-based)
+   - 4.7 [Access Control Model (RBAC)](#access-control-model-rbac)
+   - 4.8 [Salary Calculation & Payslip Viewing](#salary-calculation--payslip-viewing)
+   - 4.9 [Leave Functionality (Planned)](#leave-functionality-planned)
 
-- Abstraction
-- Encapsulation
+5. [How to Run the Application](#how-to-run-the-application)
+   - 5.1 [Stop Existing H2 Instances (Optional)](#stop-existing-h2-instances-optional)
+   - 5.2 [Using System Maven](#using-system-maven)
+   - 5.3 [Using Maven Wrapper (Recommended)](#using-maven-wrapper-recommended)
+   - 5.4 [Access H2 Web Console (Optional)](#access-h2-web-console-optional)
+   - 5.5 [Login Credentials](#login-credentials)
+
+---
+
+## Project Overview
+
+The **oop** is a **Java-based desktop application** designed to manage:
+
+- Employee records
+- User authentication
+- Payroll computation
+
+This project demonstrates strong **Object-Oriented Programming (OOP)** practices including:
+
+- Service Layer Architecture (separation of concerns)
+- Role-Based Access Control (RBAC)
+- Interface-based programming & contract-driven design
+- Dependency inversion and modularity
+- Clean separation of business logic and domain models
+- Data seeding for rapid initialization
+- Safe parallel team development
+
+---
+
+## Core Branch
+
+**Branch:**
+`ms1` – Core Architecture & OOP Setup
+[https://github.com/imperionite/oop/tree/ms1](https://github.com/imperionite/oop/tree/ms1)
+
+This branch establishes:
+
 - Inheritance
 - Polymorphism
-- Service Layer Architecture
-- Role-based access modeling
-- Interface-based programming
-- Contract-based architecture
-- Dependency inversion
-- Safe parallel development
-- Clean separation of business logic and domain models
+- Encapsulation
+- Abstraction
+
+### Key Components
+
+- Employee class hierarchy
+- Service interfaces and implementations
+- DAO (Data Access Layer)
+- UI scaffolding for authentication and employee management
 
 ---
 
-## Core Branches
+## Architecture & Design Principles
 
-[ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Setup
+The application follows a layered architecture:
 
-This branch contains the foundational setup and ramp-up code for the Java Payroll System, establishing the core architecture and demonstrating key OOP principles—inheritance, polymorphism, encapsulation, and abstraction—through the Employee class hierarchy, service interfaces, and data access layer. It implements basic payroll and employment logic while modeling system roles selectively for simplicity. This milestone serves as the groundwork for the formal coding and feature development planned in the next milestone.
+1. **Presentation Layer**
+   - Swing UI (`LoginFrame`, `MainFrame`, `EmployeeDetailFrame`)
 
----
+2. **Service Layer**
+   - Business logic
+   - Payroll computation
+   - Attendance handling
 
-## Core OOP Principles Demonstrated
+3. **Data Access Layer (DAO)**
+   - H2-based user authentication
+   - CSV-based employee persistence
 
-### 1. Abstraction
+4. **Domain Layer**
+   - Employee hierarchy
+   - Role determination logic
 
-- Interfaces separate the UI from business logic and allow flexible service implementations.
-- `Employee` is an abstract base class.
-
-### 2. Encapsulation
-
-- All employee data is private/protected.
-- Sensitive fields like salary are accessed through controlled methods.
-
-### 3. Inheritance
-
-- `HRUser`, `PayrollUser`, and `RegularEmployee` extend `Employee`. These represent system access roles.
-- `BaseCsvService` provides common CSV reading logic that subclasses inherit and customize via handleRecord().
-
-### 4. Polymorphism
-
-- Services operate dynamically on `Employee` subtypes.
-- `BaseCsvService` reference can dynamically call subclass `handleRecord()` methods at runtime.
+This ensures loose coupling, modularity, and maintainability.
 
 ---
 
-## High-Level System Architecture
-
-```
-[ UI Layer (Swing) ]
-        ↓
-[ Service Layer (Interfaces) ]
-        ↓
-[ DAO Layer (Interfaces) ]
-        ↓
-[ CSV Files / Resources ]
-```
-
-### Key Architectural Rule
-
-> **Upper layers depend only on abstractions (interfaces), never on concrete implementations.**
+## Implemented Features
 
 ---
 
-## Project Structure
+### Authentication Mechanism
 
-```
-com.motorph.oop
-│
-├── app        → Application entry point & wiring
-├── dao        → Data access contracts & implementations
-├── model      → Core domain models (LOCKED)
-├── service    → Business logic & authentication
-├── util       → Shared constants & formulas
-└── view       → User interface (Swing)
+- Username/password authentication
+- Backed by `users` table in H2
+- Passwords hashed using **SHA-256**
+- No plaintext password storage
+
+**Authentication Flow:**
+
+1. User logs in via `LoginFrame`
+2. `H2UserDao.authenticate()` hashes and verifies password
+3. On success → `MainFrame(role, employeeId)` loads
+
+---
+
+### Seeders (Credential Initialization)
+
+Method:
+
+```java
+H2UserDao.initializeCredentialsFromCSV();
 ```
 
----
+**Seeder Behavior:**
 
-## Layered Architectural Diagram (Initial)
+- Clears existing users
+- Creates default admin:
 
-[![Architectural Diagram](https://drive.google.com/uc?export=view&id=1GZlWDovdddSsNr-u0LgEa1ufr2g5x-JT)](https://drive.google.com/file/d/1GZlWDovdddSsNr-u0LgEa1ufr2g5x-JT/view?usp=sharing)
+  ```
+  admin / admin123
+  ```
 
----
+- Reads `employees.csv`
+- Creates employee accounts:
 
-## Use Case Diagram
+  ```
+  username: user-{employeeNumber}
+  password: password123
+  role: derived from Employee.determineRole()
+  ```
 
-[![UCD](https://drive.google.com/uc?export=view&id=1P_eMbyNHg4qwvz2BNXt8kXKstHJ9lZbk)](https://drive.google.com/file/d/1P_eMbyNHg4qwvz2BNXt8kXKstHJ9lZbk/view?usp=sharing)
-
----
-
-## Limitations
-
-> ⚠ These are important to set realistic expectations for this project.
-
-1. **Data Storage:**
-   - Uses CSV files (`employees.csv`, `credentials.csv`)
-   - No database support
-   - Concurrency issues may occur if multiple users try to modify data at the same time
-
-2. **Payroll Calculations:**
-   - Government deductions use static constants (`TaxConstants`)
-   - Tax brackets are simplified for demonstration
-   - Does not handle all real-world edge cases (e.g., allowances, bonuses, retroactive adjustments)
-
-3. **User Interface:**
-   - Desktop Swing-based only
-   - No responsive design
-   - Limited error handling and input validation in UI
-
-4. **Authentication:**
-   - CSV-based passwords (hashed)
-   - Emergency admin access is hardcoded (`admin/admin123`)
-   - Not secure for production environments
-
-5. **Scalability:**
-   - Designed for small datasets (e.g., <100 employees)
-   - Performance may degrade for large CSV files
-
-6. **Parallel Development Risks:**
-   - Misalignment with interface contracts may cause runtime errors
-   - Requires strict adherence to the “COLLABORATION” rules
+Ensures immediate system usability after startup.
 
 ---
 
-## Default Credentials
+### H2 Database Integration
 
-- **Admin**
-  Username: `admin`
-  Password: `admin123`
+- Embedded **in-memory H2 database**
+- Schema auto-loaded from:
 
-- **Employees**
-  Username: `user-{employee #}`
-  Password: `password123`
+  ```
+  resources/db/schema.sql
+  ```
+
+- Web console starts automatically
+
+#### Console Access
+
+1. Run application
+2. Check console:
+
+   ```
+   H2 Console: http://localhost:8082
+   ```
+
+3. Open URL in browser
+
+If port 8082 is unavailable, 8083 or 8084 is used.
+
+#### Connection Settings
+
+- JDBC URL: `jdbc:h2:mem:payroll`
+- User: `sa`
+- Password: _(blank)_
+- Driver: `org.h2.Driver`
+
+**Note:**
+Database resets on application shutdown.
+
+---
+
+### Roles Identified
+
+- ADMIN
+- HR
+- PAYROLL
+- IT
+- EMPLOYEE
+
+Roles are dynamically assigned using:
+
+```java
+Employee.determineRole();
+```
+
+---
+
+### Employee Structure & Attributes
+
+**Primary Key:**
+
+```
+employee_number
+```
+
+### Personal Information
+
+- Employee Number
+- First Name
+- Last Name
+- Birthday
+- Address
+- Phone Number
+
+### Government Identifiers
+
+- SSS Number
+- PhilHealth Number
+- TIN
+- Pag-IBIG Number
+
+### Employment Information
+
+- Status
+- Position
+- Immediate Supervisor
+
+### Compensation Details
+
+- Basic Salary
+- Rice Subsidy
+- Phone Allowance
+- Clothing Allowance
+- Gross Semi-Monthly
+- Hourly Rate
+
+Monetary values use `BigDecimal` for financial precision.
+
+---
+
+### CRUD Functionality (CSV-Based)
+
+CSV acts as a flat-file database.
+
+#### Create
+
+```java
+EmployeeDao.addEmployee();
+```
+
+- Appends employee to CSV
+- Auto-calculates salary fields
+
+#### Read
+
+```java
+EmployeeDao.getAllEmployees();
+```
+
+- Retrieves and populates UI tables
+
+#### Update
+
+```java
+EmployeeDao.updateEmployee();
+```
+
+- Updates by employee number
+- Rewrites full CSV
+
+#### Delete
+
+```java
+EmployeeDao.deleteEmployee();
+```
+
+- Removes employee
+- Rewrites full CSV
+
+**Limitations:**
+
+- No transaction support
+- No concurrency control
+- Designed for academic scope
+
+---
+
+### Access Control Model (RBAC)
+
+| Role     | Add | Update | Delete | View All | View Own | Payroll Reports |
+| -------- | --- | ------ | ------ | -------- | -------- | --------------- |
+| ADMIN    | ✔   | ✔      | ✔      | ✔        | ✔        | ✔               |
+| HR       | ✔   | ✔      | ✔      | ✔        | ✔        | ✖               |
+| PAYROLL  | ✖   | ✖      | ✖      | ✔        | ✔        | ✔               |
+| EMPLOYEE | ✖   | ✖      | ✖      | ✖        | ✔        | ✖               |
+
+Enforced at UI level (button visibility & action checks).
+Service-layer enforcement planned.
+
+---
+
+### Salary Calculation & Payslip Viewing
+
+**Salary Formula**
+
+```
+Gross Pay = Hourly Rate × Total Hours Worked
+Net Pay = Gross Pay − (SSS + PhilHealth + Pag-IBIG + Withholding Tax)
+```
+
+Handled by:
+
+- `AttendanceService`
+- `PayrollService`
+
+**Payslip Display**
+
+Available in `EmployeeDetailFrame`:
+
+- Gross Pay
+- Statutory deductions
+- Net Pay
+
+Currently text-based (no export/print support).
+
+---
+
+### Leave Functionality (Planned)
+
+**Status:** Not yet implemented
+
+#### Intended Workflow
+
+- Employee files leave request
+- Admin/HR approves or rejects
+
+#### Proposed Table
+
+```sql
+leave_requests
+- id
+- employee_number
+- start_date
+- end_date
+- type
+- status (APPROVED / REJECTED)
+```
+
+---
+
+## How to Run the Application
+
+---
+
+### Stop Existing H2 Instances (Optional)
+
+**Linux / Mac**
+
+```bash
+killall java
+```
+
+**Windows (PowerShell)**
+
+```powershell
+taskkill /F /IM java.exe
+```
+
+---
+
+### Using System Maven
+
+```bash
+mvn clean install compile exec:java
+```
+
+Requires globally installed Maven.
+
+---
+
+### Using Maven Wrapper (Recommended)
+
+**Windows**
+
+```cmd
+.\mvnw.cmd clean install compile exec:java
+```
+
+**Linux / Mac**
+
+```bash
+./mvnw clean install compile exec:java
+```
+
+If needed:
+
+```bash
+chmod +x mvnw
+```
+
+---
+
+### Access H2 Web Console (Optional)
+
+- URL printed in terminal
+- JDBC URL: `jdbc:h2:mem:payroll`
+- User: `sa`
+- Password: _(blank)_
+
+All changes are lost on restart.
+
+---
+
+### Login Credentials
+
+**Default Admin**
+
+```
+admin / admin123
+```
+
+**Employee Accounts**
+
+```
+user-{employeeNumber} / password123
+```
