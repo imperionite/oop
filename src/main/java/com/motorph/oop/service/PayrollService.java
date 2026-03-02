@@ -1,5 +1,7 @@
 package com.motorph.oop.service;
 
+import com.motorph.oop.dao.EmployeeDaoInterface;
+import com.motorph.oop.dao.H2EmployeeDao;
 import com.motorph.oop.model.Employee;
 import com.motorph.oop.model.Payable;
 import com.motorph.oop.model.Payslip;
@@ -11,9 +13,11 @@ import org.json.JSONTokener;
 import java.io.FileReader;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 public class PayrollService {
     private JSONObject config;
+    private EmployeeDaoInterface employeeDao;
 
     public PayrollService() {
         try {
@@ -22,7 +26,57 @@ public class PayrollService {
         } catch (Exception e) {
             System.err.println("Could not load contributions.json: " + e.getMessage());
         }
+        this.employeeDao = new H2EmployeeDao();
     }
+
+    // =============================
+    // Employee Management Methods
+    // =============================
+    
+    /**
+     * Retrieves all employees from the database
+     * @return List of all employees
+     */
+    public List<Employee> getAllEmployees() {
+        return employeeDao.getAllEmployees();
+    }
+
+    /**
+     * Finds an employee by their employee number
+     * @param employeeNumber the employee number to search for
+     * @return the Employee object or null if not found
+     */
+    public Employee findEmployeeById(String employeeNumber) {
+        return employeeDao.findById(employeeNumber);
+    }
+
+    /**
+     * Adds a new employee to the database
+     * @param employee the Employee object to add
+     */
+    public void addEmployee(Employee employee) {
+        employeeDao.addEmployee(employee);
+    }
+
+    /**
+     * Updates an existing employee record in the database
+     * @param employee the Employee object with updated information
+     */
+    public void updateEmployee(Employee employee) {
+        employeeDao.updateEmployee(employee);
+    }
+
+    /**
+     * Deletes an employee from the database
+     * @param employeeNumber the employee number to delete
+     */
+    public void deleteEmployee(String employeeNumber) {
+        employeeDao.deleteEmployee(employeeNumber);
+    }
+
+    // =============================
+    // Payroll Calculation Methods
+    // =============================
 
     public Payslip calculateMonthlyPayroll(Employee employee, double hoursWorked) {
         Payslip payslip = new Payslip(employee.getEmployeeNumber(), employee.getFullName());

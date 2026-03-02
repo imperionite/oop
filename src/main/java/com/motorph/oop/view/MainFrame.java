@@ -186,8 +186,9 @@ public class MainFrame extends JFrame {
     }
 
     private void applySecurity() {
-        boolean isHR = "HR".equalsIgnoreCase(userRole);
-        boolean isPayroll = "PAYROLL".equalsIgnoreCase(userRole);
+        // treat ADMIN as a superset of HR privileges so console logins gain full access
+        boolean isHR = "HR".equalsIgnoreCase(userRole) || "ADMIN".equalsIgnoreCase(userRole);
+        boolean isPayroll = "PAYROLL".equalsIgnoreCase(userRole) || "ADMIN".equalsIgnoreCase(userRole);
 
         btnNew.setVisible(isHR);
         btnUpdate.setVisible(isHR);
