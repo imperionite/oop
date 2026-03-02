@@ -34,3 +34,38 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(64),
     role VARCHAR(20)
 );
+
+-- Leave Request Management Table
+CREATE TABLE IF NOT EXISTS leave_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_number VARCHAR(50) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    status VARCHAR(20) DEFAULT 'PENDING',
+    submitted_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_by VARCHAR(50),
+    reviewed_date TIMESTAMP,
+    FOREIGN KEY (employee_number) REFERENCES employees(employee_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_leave_employee ON leave_requests(employee_number);
+CREATE INDEX IF NOT EXISTS idx_leave_status ON leave_requests(status);
+);
+
+CREATE TABLE IF NOT EXISTS leave_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_number VARCHAR(50) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    status VARCHAR(20) DEFAULT 'PENDING',
+    submitted_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_by VARCHAR(50),
+    reviewed_date TIMESTAMP,
+    FOREIGN KEY (employee_number) REFERENCES employees(employee_number)
+);
+
+-- Optional: Create index for faster queries
+CREATE INDEX IF NOT EXISTS idx_leave_employee ON leave_requests(employee_number);
+CREATE INDEX IF NOT EXISTS idx_leave_status ON leave_requests(status);
