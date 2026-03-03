@@ -33,6 +33,7 @@ public class H2LeaveRequestDao implements LeaveRequestDaoInterface {
             pstmt.setTimestamp(6, Timestamp.valueOf(leave.getSubmittedDate()));
             
             pstmt.executeUpdate();
+            System.out.println("DEBUG: executeUpdate() completed successfully");
             System.out.println("✅ Leave request submitted for " + leave.getEmployeeNumber());
             
         } catch (SQLException e) {

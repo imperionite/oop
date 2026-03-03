@@ -4,6 +4,7 @@ import com.motorph.oop.model.*;
 import com.motorph.oop.service.*;
 import com.motorph.oop.dao.AttendanceDaoInterface;
 import com.motorph.oop.dao.H2AttendanceDao;
+import com.motorph.oop.view.LeaveRequestFormDialog;
 
 import javax.swing.*;
 import java.awt.*;
@@ -99,6 +100,45 @@ public class EmployeeDetailFrame extends JFrame {
         calcPanel.add(new JLabel("Payroll Period: "));
         calcPanel.add(monthBox);
         calcPanel.add(btnCompute);
+        
+        JButton btnRequestLeave = new JButton("Request Leave");
+        styleComputeButton(btnRequestLeave); // Apply same styling as compute button
+        btnRequestLeave.setBackground(new Color(22, 160, 133)); // Teal green color to differentiate
+        
+        // ROLE LOGIC FOR btnRequestLeave
+        // Only employees can request leave for themselves
+        // HR/Payroll cannot request leave on behalf of others
+        if ("EMPLOYEE".equalsIgnoreCase(userRole)) {
+            // Enabled only for own account
+            if (employee.getEmployeeNumber().equals(loggedInId)) {
+                btnRequestLeave.setEnabled(true);
+            } else {
+                btnRequestLeave.setEnabled(false);
+            }
+        } else {
+            // HR and PAYROLL roles cannot use this button (hide it for non-employees)
+            btnRequestLeave.setVisible(false);
+        }
+        
+        // Button action: Open leave request form dialog
+        btnRequestLeave.addActionListener(e -> {
+            LeaveRequestFormDialog dialog = new LeaveRequestFormDialog(
+                this, 
+                employee.getEmployeeNumber()
+            );
+            dialog.setVisible(true);
+            
+            // Show confirmation message if leave was successfully submitted
+            if (dialog.isSubmitted()) {
+                JOptionPane.showMessageDialog(this,
+                    "Leave request submitted successfully!\nStatus: PENDING\nYou will be notified once reviewed by HR.",
+                    "Leave Request Submitted",
+                    JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+        
+        calcPanel.add(btnRequestLeave); // Add the button to the panel
+        
         content.add(calcPanel);
 
         add(new JScrollPane(content), BorderLayout.CENTER);
