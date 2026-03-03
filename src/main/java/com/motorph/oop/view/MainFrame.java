@@ -1,12 +1,25 @@
 package com.motorph.oop.view;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.time.LocalDate;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableModel;
+
 import com.motorph.oop.dao.EmployeeDao;
 import com.motorph.oop.model.Employee;
-
-import javax.swing.*;
-import javax.swing.table.*;
-import java.awt.*;
-import java.time.LocalDate;
 
 public class MainFrame extends JFrame {
     private JTable employeeTable;
@@ -50,7 +63,11 @@ public class MainFrame extends JFrame {
         headerPanel.add(lblTitle, BorderLayout.WEST);
         headerPanel.add(logoutWrapper, BorderLayout.EAST);
 
-        // --- TABLE ---
+        // --- CREATE TABBED PANE ---
+        JTabbedPane tabbedPane = new JTabbedPane();
+        tabbedPane.setFont(new Font("SansSerif", Font.BOLD, 14));
+
+        // ===== TAB 1: Employee Records =====
         String[] cols;
         if ("EMPLOYEE".equalsIgnoreCase(userRole)) {
             cols = new String[] { "Last Name", "First Name", "Position", "Supervisor", "Status" };
@@ -68,6 +85,26 @@ public class MainFrame extends JFrame {
         employeeTable.setRowHeight(30);
         employeeTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
 
+        JScrollPane employeeScrollPane = new JScrollPane(employeeTable);
+        tabbedPane.addTab("👥 Employee Records", employeeScrollPane);
+
+        // ===== TAB 2: Attendance Tracking (YOUR FEATURE) =====
+        try {
+            AttendancePanel attendancePanel = new AttendancePanel(loggedInId, userRole);
+            tabbedPane.addTab("⏰ Attendance Tracking", attendancePanel);
+        } catch (Exception e) {
+            System.err.println("Could not load Attendance Panel: " + e.getMessage());
+            JPanel errorPanel = new JPanel();
+            errorPanel.add(new JLabel("Attendance feature temporarily unavailable"));
+            tabbedPane.addTab("⏰ Attendance", errorPanel);
+        }
+
+                // ===== TAB 3: Payroll Reports (for appropriate roles) =====
+        if ("PAYROLL".equalsIgnoreCase(userRole) || "HR".equalsIgnoreCase(userRole) || "ADMIN".equalsIgnoreCase(userRole)) {
+            JPanel payrollPlaceholder = new JPanel(new BorderLayout());
+            payrollPlaceholder.add(new JLabel("Payroll Reports - Coming Soon", SwingConstants.CENTER), BorderLayout.CENTER);
+            tabbedPane.addTab("💰 Payroll Reports", payrollPlaceholder);
+        }
         // --- BUTTONS ---
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 20));
 
@@ -95,12 +132,12 @@ public class MainFrame extends JFrame {
         actionPanel.add(btnMonthlyReport);
         actionPanel.add(btnYearlyReport);
 
+        // Add everything to frame
         add(headerPanel, BorderLayout.NORTH);
-        add(new JScrollPane(employeeTable), BorderLayout.CENTER);
+        add(tabbedPane, BorderLayout.CENTER);
         add(actionPanel, BorderLayout.SOUTH);
 
-        // --- LISTENERS ---
-
+        // --- LISTENERS (all your existing listeners remain exactly the same) ---
         btnLogout.addActionListener(e -> {
             this.dispose();
             new LoginFrame().setVisible(true);
@@ -171,13 +208,10 @@ public class MainFrame extends JFrame {
                 new PayrollReportFrame("Monthly", m).setVisible(true);
         });
 
-        // btnYearlyReport.addActionListener(e -> new PayrollReportFrame("Yearly",
-        // "2025").setVisible(true));
-
         btnYearlyReport.addActionListener(e -> {
             String yearStr = JOptionPane.showInputDialog(this,
                     "Enter Year to Report (e.g., 2024, 2025):",
-                    LocalDate.now().getYear()); // Default to current year
+                    LocalDate.now().getYear());
 
             if (yearStr != null && yearStr.matches("\\d{4}")) {
                 new PayrollReportFrame("Yearly", yearStr).setVisible(true);
