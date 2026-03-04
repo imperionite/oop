@@ -44,11 +44,6 @@ public class EmployeeFormDialog extends JDialog {
             container.add(lbl);
 
             fields[i] = new JTextField();
-            // Disable editing for calculated fields
-            if (i >= 17) {
-                fields[i].setEditable(false);
-                fields[i].setBackground(new Color(236, 240, 241));
-            }
             container.add(fields[i]);
         }
 
@@ -148,12 +143,24 @@ public class EmployeeFormDialog extends JDialog {
             employee.setPhoneAllowance(parseBigDecimal(fields[15].getText()));
             employee.setClothingAllowance(parseBigDecimal(fields[16].getText()));
 
-            // Automatic Calculations
-            // Semi-monthly: Basic / 2
-            employee.setGrossSemiMonthly(basic.divide(new BigDecimal("2"), 2, RoundingMode.HALF_UP));
+            // Gross Semi-monthly and Hourly Rate: User input or auto-calculate
+            String grossSemiInput = fields[17].getText().trim();
+            String hourlyInput = fields[18].getText().trim();
 
-            // Hourly: Basic / 160 (assuming 160 working hours per month)
-            employee.setHourlyRate(basic.divide(new BigDecimal("160"), 2, RoundingMode.HALF_UP));
+            // Auto-calculate only if empty
+            if (grossSemiInput.isEmpty()) {
+                // Semi-monthly: Basic / 2
+                employee.setGrossSemiMonthly(basic.divide(new BigDecimal("2"), 2, RoundingMode.HALF_UP));
+            } else {
+                employee.setGrossSemiMonthly(parseBigDecimal(grossSemiInput));
+            }
+
+            if (hourlyInput.isEmpty()) {
+                // Hourly: Basic / 160 (assuming 160 working hours per month)
+                employee.setHourlyRate(basic.divide(new BigDecimal("160"), 2, RoundingMode.HALF_UP));
+            } else {
+                employee.setHourlyRate(parseBigDecimal(hourlyInput));
+            }
 
             return true;
         } catch (Exception e) {

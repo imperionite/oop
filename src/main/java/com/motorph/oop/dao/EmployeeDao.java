@@ -91,6 +91,9 @@ public class EmployeeDao implements EmployeeDaoInterface {
     @Override
     public void addEmployee(Employee emp) {
 
+        // Validate uniqueness for phone number and government IDs
+        validateUniqueness(emp);
+
         // SQL insert statement (all required columns)
         String sql = """
             INSERT INTO employees (
@@ -195,43 +198,114 @@ public class EmployeeDao implements EmployeeDaoInterface {
     public void deleteEmployee(String id) {
 
         /*
-         * Attendance table depends on employees table.
-         * If attendance exists, deletion is blocked.
+         * Deletion order matters due to foreign key constraints:
+         * 1. Delete attendance records (depends on employees)
+         * 2. Delete user records (linked to employee)
+         * 3. Delete employee record
          */
-        String checkSql = "SELECT COUNT(*) FROM attendance WHERE employee_number = ?";
-        String deleteSql = "DELETE FROM employees WHERE employee_number = ?";
+        String deleteAttendanceSql = "DELETE FROM attendance WHERE employee_number = ?";
+        String deleteUserSql = "DELETE FROM users WHERE username = ?";
+        String deleteEmployeeSql = "DELETE FROM employees WHERE employee_number = ?";
 
         try (Connection conn = H2DatabaseManager.getConnection()) {
 
-            // Step 1: Check attendance records
-            try (PreparedStatement check = conn.prepareStatement(checkSql)) {
-                check.setString(1, id);
-
-                try (ResultSet rs = check.executeQuery()) {
-                    rs.next();
-
-                    // If attendance exists, stop delete
-                    if (rs.getInt(1) > 0) {
-                        throw new RuntimeException(
-                            "Cannot delete employee " + id +
-                            ": attendance records exist."
-                        );
-                    }
-                }
+            // Step 1: Delete all attendance records for the employee
+            try (PreparedStatement deleteAttendance = conn.prepareStatement(deleteAttendanceSql)) {
+                deleteAttendance.setString(1, id);
+                deleteAttendance.executeUpdate();
             }
 
-            // Step 2: Delete employee
-            try (PreparedStatement del = conn.prepareStatement(deleteSql)) {
-                del.setString(1, id);
+            // Step 2: Delete user record linked to the employee
+            // The username is typically the employee_number
+            try (PreparedStatement deleteUser = conn.prepareStatement(deleteUserSql)) {
+                deleteUser.setString(1, id);
+                deleteUser.executeUpdate();
+            }
+
+            // Step 3: Delete the employee record
+            try (PreparedStatement deleteEmployee = conn.prepareStatement(deleteEmployeeSql)) {
+                deleteEmployee.setString(1, id);
 
                 // If no rows deleted, employee not found
-                if (del.executeUpdate() == 0) {
+                if (deleteEmployee.executeUpdate() == 0) {
                     throw new RuntimeException("Employee not found: " + id);
                 }
             }
 
         } catch (SQLException e) {
             throw new RuntimeException("Failed to delete employee: " + id, e);
+        }
+    }
+
+    // =============================
+    // Helper: Validate uniqueness
+    // =============================
+    private void validateUniqueness(Employee emp) {
+
+        try (Connection conn = H2DatabaseManager.getConnection()) {
+
+            // Check phone number
+            if (emp.getPhoneNumber() != null && !emp.getPhoneNumber().isEmpty()) {
+                if (existsValue(conn, "phone_number", emp.getPhoneNumber())) {
+                    throw new RuntimeException(
+                        "Phone number already exists: " + emp.getPhoneNumber()
+                    );
+                }
+            }
+
+            // Check SSS number
+            if (emp.getSssNumber() != null && !emp.getSssNumber().isEmpty()) {
+                if (existsValue(conn, "sss_number", emp.getSssNumber())) {
+                    throw new RuntimeException(
+                        "SSS number already exists: " + emp.getSssNumber()
+                    );
+                }
+            }
+
+            // Check PhilHealth number
+            if (emp.getPhilhealthNumber() != null && !emp.getPhilhealthNumber().isEmpty()) {
+                if (existsValue(conn, "philhealth_number", emp.getPhilhealthNumber())) {
+                    throw new RuntimeException(
+                        "PhilHealth number already exists: " + emp.getPhilhealthNumber()
+                    );
+                }
+            }
+
+            // Check TIN number
+            if (emp.getTinNumber() != null && !emp.getTinNumber().isEmpty()) {
+                if (existsValue(conn, "tin_number", emp.getTinNumber())) {
+                    throw new RuntimeException(
+                        "TIN number already exists: " + emp.getTinNumber()
+                    );
+                }
+            }
+
+            // Check Pag-IBIG number
+            if (emp.getPagibigNumber() != null && !emp.getPagibigNumber().isEmpty()) {
+                if (existsValue(conn, "pagibig_number", emp.getPagibigNumber())) {
+                    throw new RuntimeException(
+                        "Pag-IBIG number already exists: " + emp.getPagibigNumber()
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Database error during uniqueness validation", e);
+        }
+    }
+
+    // Helper: Check if a value exists in a column
+    private boolean existsValue(Connection conn, String columnName, String value) throws SQLException {
+
+        String sql = "SELECT COUNT(*) FROM employees WHERE " + columnName + " = ?";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, value);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
         }
     }
 
