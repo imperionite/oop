@@ -13,6 +13,7 @@ public class MainFrame extends JFrame {
     private EmployeeDao dao = new EmployeeDao();
     private JButton btnUpdate, btnDelete, btnNew, btnView, btnLogout;
     private JButton btnMonthlyReport, btnYearlyReport; // Payroll specific
+    private JButton btnManageLeaves; // Leave management (HR/Admin)
     private String userRole;
     private String loggedInId;
 
@@ -79,6 +80,11 @@ public class MainFrame extends JFrame {
 
         String viewText = "EMPLOYEE".equalsIgnoreCase(userRole) ? "View My Profile" : "View Full Profile";
         btnView = new JButton(viewText);
+        
+        // FEATURE: Leave Request Management - Revision
+        // PURPOSE: Add "Manage Leave Requests" button for HR/Admin
+        // ========================================
+        btnManageLeaves = new JButton("Manage Leave Requests");
 
         // Styling
         styleButton(btnNew, new Color(39, 174, 96)); // Green
@@ -87,6 +93,7 @@ public class MainFrame extends JFrame {
         styleButton(btnDelete, new Color(192, 57, 43)); // Red
         styleButton(btnMonthlyReport, new Color(52, 73, 94)); // Dark Blue
         styleButton(btnYearlyReport, new Color(22, 160, 133)); // Teal
+        styleButton(btnManageLeaves, new Color(230, 126, 34)); // Orange
 
         actionPanel.add(btnNew);
         actionPanel.add(btnView);
@@ -94,6 +101,7 @@ public class MainFrame extends JFrame {
         actionPanel.add(btnDelete);
         actionPanel.add(btnMonthlyReport);
         actionPanel.add(btnYearlyReport);
+        actionPanel.add(btnManageLeaves);
 
         add(headerPanel, BorderLayout.NORTH);
         add(new JScrollPane(employeeTable), BorderLayout.CENTER);
@@ -183,11 +191,20 @@ public class MainFrame extends JFrame {
                 new PayrollReportFrame("Yearly", yearStr).setVisible(true);
             }
         });
+        
+        // FEATURE: Leave Request Management - Revision
+        // PURPOSE: Add action listener for Manage Leave Requests button
+        // ========================================
+        btnManageLeaves.addActionListener(e -> {
+            LeaveManagementFrame leaveFrame = new LeaveManagementFrame(loggedInId, userRole);
+            leaveFrame.setVisible(true);
+        });
     }
 
     private void applySecurity() {
         boolean isHR = "HR".equalsIgnoreCase(userRole);
         boolean isPayroll = "PAYROLL".equalsIgnoreCase(userRole);
+        boolean isAdmin = "ADMIN".equalsIgnoreCase(userRole);
 
         btnNew.setVisible(isHR);
         btnUpdate.setVisible(isHR);
@@ -195,6 +212,12 @@ public class MainFrame extends JFrame {
         btnMonthlyReport.setVisible(isPayroll);
         btnYearlyReport.setVisible(isPayroll);
         btnView.setVisible(true); // Always visible
+        
+        // FEATURE: Leave Request Management - Revision
+        // PURPOSE: Control visibility of Manage Leave Requests button
+        // RULE: Only HR and Admin can access leave management
+        // ========================================
+        btnManageLeaves.setVisible(isHR || isAdmin);
     }
 
     private void loadData() {
