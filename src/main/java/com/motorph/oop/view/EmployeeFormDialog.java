@@ -1,6 +1,7 @@
 package com.motorph.oop.view;
 
 import com.motorph.oop.model.Employee;
+import com.motorph.oop.dao.EmployeeDaoInterface;
 import javax.swing.*;
 import java.awt.*;
 import java.math.BigDecimal;
@@ -13,6 +14,8 @@ public class EmployeeFormDialog extends JDialog {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private Employee employee;
     private boolean confirmed = false;
+    private EmployeeDaoInterface dao;
+    private boolean isEdit;
 
     // Using 19 fields to match all attributes
     private JTextField[] fields = new JTextField[19];
@@ -23,10 +26,12 @@ public class EmployeeFormDialog extends JDialog {
             "Clothing Allowance", "Gross Semi-monthly", "Hourly Rate"
     };
 
-    public EmployeeFormDialog(Frame parent, Employee emp, String title) {
+    public EmployeeFormDialog(Frame parent, Employee emp, String title, EmployeeDaoInterface dao) {
         super(parent, title, true);
         this.employee = (emp == null) ? new Employee() : emp;
-        setupUI(emp != null);
+        this.dao = dao;
+        this.isEdit = emp != null;
+        setupUI(isEdit);
     }
 
     private void setupUI(boolean isEdit) {
@@ -44,11 +49,6 @@ public class EmployeeFormDialog extends JDialog {
             container.add(lbl);
 
             fields[i] = new JTextField();
-            // Disable editing for calculated fields
-            if (i >= 17) {
-                fields[i].setEditable(false);
-                fields[i].setBackground(new Color(236, 240, 241));
-            }
             container.add(fields[i]);
         }
 
@@ -66,12 +66,7 @@ public class EmployeeFormDialog extends JDialog {
 
         JButton btnSave = new JButton("Save Record");
         styleButton(btnSave, new Color(22, 160, 133));
-        btnSave.addActionListener(e -> {
-            if (mapFieldsToModel()) {
-                confirmed = true;
-                dispose();
-            }
-        });
+        btnSave.addActionListener(e -> attemptSave());
 
         footer.add(btnCancel);
         footer.add(btnSave);
@@ -148,12 +143,24 @@ public class EmployeeFormDialog extends JDialog {
             employee.setPhoneAllowance(parseBigDecimal(fields[15].getText()));
             employee.setClothingAllowance(parseBigDecimal(fields[16].getText()));
 
-            // Automatic Calculations
-            // Semi-monthly: Basic / 2
-            employee.setGrossSemiMonthly(basic.divide(new BigDecimal("2"), 2, RoundingMode.HALF_UP));
+            // Gross Semi-monthly and Hourly Rate: User input or auto-calculate
+            String grossSemiInput = fields[17].getText().trim();
+            String hourlyInput = fields[18].getText().trim();
 
-            // Hourly: Basic / 160 (assuming 160 working hours per month)
-            employee.setHourlyRate(basic.divide(new BigDecimal("160"), 2, RoundingMode.HALF_UP));
+            // Auto-calculate only if empty
+            if (grossSemiInput.isEmpty()) {
+                // Semi-monthly: Basic / 2
+                employee.setGrossSemiMonthly(basic.divide(new BigDecimal("2"), 2, RoundingMode.HALF_UP));
+            } else {
+                employee.setGrossSemiMonthly(parseBigDecimal(grossSemiInput));
+            }
+
+            if (hourlyInput.isEmpty()) {
+                // Hourly: Basic / 160 (assuming 160 working hours per month)
+                employee.setHourlyRate(basic.divide(new BigDecimal("160"), 2, RoundingMode.HALF_UP));
+            } else {
+                employee.setHourlyRate(parseBigDecimal(hourlyInput));
+            }
 
             return true;
         } catch (Exception e) {
@@ -170,6 +177,50 @@ public class EmployeeFormDialog extends JDialog {
 
     public Employee getEmployee() {
         return employee;
+    }
+
+    // =============================
+    // Handle save with DB validation
+    // =============================
+    private void attemptSave() {
+        // First validate form field format
+        if (!mapFieldsToModel()) {
+            return; // mapFieldsToModel shows its own error
+        }
+
+        try {
+            // Try to save to database (validates uniqueness)
+            if (isEdit) {
+                dao.updateEmployee(employee);
+            } else {
+                dao.addEmployee(employee);
+            }
+
+            // Success - close dialog
+            confirmed = true;
+            dispose();
+
+            // Show success message after dialog closes
+            SwingUtilities.invokeLater(() -> {
+                String action = isEdit ? "updated" : "added";
+                JOptionPane.showMessageDialog(
+                    SwingUtilities.getWindowAncestor(this),
+                    "Employee " + employee.getEmployeeNumber() + " " + action + " successfully!",
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+            });
+
+        } catch (RuntimeException ex) {
+            // Database validation failed (duplicate records, etc.)
+            JOptionPane.showMessageDialog(
+                this,
+                ex.getMessage(),
+                "Duplicate Record Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+            // Dialog stays open - user can fix the data and retry
+        }
     }
 
     public boolean isConfirmed() {

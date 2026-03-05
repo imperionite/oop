@@ -76,16 +76,10 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
 
     @Override
     public void deleteEmployee(String id) {
-        String sql = "DELETE FROM employees WHERE employee_number = ?";
-
-        try (Connection conn = H2DatabaseManager.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, id);
-            pstmt.executeUpdate();
-        } catch (SQLException e) {
-            System.err.println("H2EmployeeDao.deleteEmployee error: " + e.getMessage());
-        }
+        // Delegate to EmployeeDao for consistent cascading delete logic
+        // This avoids code duplication while ensuring all related records are deleted
+        EmployeeDao employeeDao = new EmployeeDao();
+        employeeDao.deleteEmployee(id);
     }
 
     @Override

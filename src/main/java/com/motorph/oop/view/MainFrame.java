@@ -130,22 +130,20 @@ public class MainFrame extends JFrame {
         });
 
         btnNew.addActionListener(e -> {
-            EmployeeFormDialog dialog = new EmployeeFormDialog(this, null, "Register New Employee");
+            EmployeeFormDialog dialog = new EmployeeFormDialog(this, null, "Register New Employee", dao);
             dialog.setVisible(true);
             if (dialog.isConfirmed()) {
-                dao.addEmployee(dialog.getEmployee());
-                loadData();
+                loadData(); // Refresh table after successful save
             }
         });
 
         btnUpdate.addActionListener(e -> {
             Employee selected = getSelectedEmployee();
             if (selected != null) {
-                EmployeeFormDialog dialog = new EmployeeFormDialog(this, selected, "Update Employee Record");
+                EmployeeFormDialog dialog = new EmployeeFormDialog(this, selected, "Update Employee Record", dao);
                 dialog.setVisible(true);
                 if (dialog.isConfirmed()) {
-                    dao.updateEmployee(dialog.getEmployee());
-                    loadData();
+                    loadData(); // Refresh table after successful save
                 }
             } else {
                 JOptionPane.showMessageDialog(this, "Select an employee to update.");
@@ -159,8 +157,19 @@ public class MainFrame extends JFrame {
                         "Are you sure you want to delete " + selected.getFullName() + "?", "Confirm Delete",
                         JOptionPane.YES_NO_OPTION);
                 if (confirm == JOptionPane.YES_OPTION) {
-                    dao.deleteEmployee(selected.getEmployeeNumber());
-                    loadData();
+                    try {
+                        dao.deleteEmployee(selected.getEmployeeNumber());
+                        loadData();
+                        JOptionPane.showMessageDialog(this, 
+                            "Employee " + selected.getEmployeeNumber() + " deleted successfully!", 
+                            "Success", 
+                            JOptionPane.INFORMATION_MESSAGE);
+                    } catch (RuntimeException ex) {
+                        JOptionPane.showMessageDialog(this, 
+                            ex.getMessage(), 
+                            "Delete Error", 
+                            JOptionPane.ERROR_MESSAGE);
+                    }
                 }
             }
         });
@@ -186,8 +195,9 @@ public class MainFrame extends JFrame {
     }
 
     private void applySecurity() {
-        boolean isHR = "HR".equalsIgnoreCase(userRole);
-        boolean isPayroll = "PAYROLL".equalsIgnoreCase(userRole);
+        // treat ADMIN as a superset of HR privileges so console logins gain full access
+        boolean isHR = "HR".equalsIgnoreCase(userRole) || "ADMIN".equalsIgnoreCase(userRole);
+        boolean isPayroll = "PAYROLL".equalsIgnoreCase(userRole) || "ADMIN".equalsIgnoreCase(userRole);
 
         btnNew.setVisible(isHR);
         btnUpdate.setVisible(isHR);

@@ -1,131 +1,428 @@
 package com.motorph.oop.dao;
 
+// Handles database connection (H2)
+import com.motorph.oop.infrastructure.H2DatabaseManager;
+
+// Employee model
 import com.motorph.oop.model.Employee;
 
-import org.apache.commons.csv.*;
-
-import java.io.*;
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+/*
+ * EmployeeDao
+ * -----------
+ * This class is responsible for all database operations
+ * related to Employee records (CRUD).
+ */
+public class EmployeeDao implements EmployeeDaoInterface {
 
-public class EmployeeDao {
-    private static final String FILE_NAME = "/employees.csv";
-
-    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM/dd/yyyy"); // match CSV
-
-    private static final String[] HEADERS = {
-            "Employee #", "Last Name", "First Name", "Birthday", "Address", "Phone Number",
-            "SSS #", "Philhealth #", "TIN #", "Pag-ibig #", "Status", "Position",
-            "Immediate Supervisor", "Basic Salary", "Rice Subsidy", "Phone Allowance",
-            "Clothing Allowance", "Gross Semi-monthly Rate", "Hourly Rate"
-    };
-
+    // =============================
+    // READ: Get all employees
+    // =============================
+    @Override
     public List<Employee> getAllEmployees() {
+
+        // SQL query to get all employees sorted by employee number
+        String sql = "SELECT * FROM employees ORDER BY employee_number";
+
+        // List to store employees from the database
         List<Employee> employees = new ArrayList<>();
-        CSVFormat format = CSVFormat.DEFAULT.builder()
-                .setHeader().setSkipHeaderRecord(true).setTrim(true).setIgnoreHeaderCase(true).build();
 
-        try (InputStream is = getClass().getResourceAsStream(FILE_NAME);
-                Reader reader = new InputStreamReader(is);
-                CSVParser csvParser = new CSVParser(reader, format)) {
+        // Try-with-resources ensures DB resources are closed properly
+        try (Connection conn = H2DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-            for (CSVRecord record : csvParser) {
-                employees.add(mapRecordToEmployee(record));
+            // Loop through each row in the result set
+            while (rs.next()) {
+                // Convert DB row to Employee object
+                employees.add(mapRowToEmployee(rs));
             }
-        } catch (Exception e) {
-            System.err.println("Read Error: " + e.getMessage());
+
+            // Return list of employees
+            return employees;
+
+        } catch (SQLException e) {
+            // Error if database read fails
+            throw new RuntimeException("Failed to load employees from DB.", e);
         }
-        return employees;
     }
 
+    // =============================
+    // READ: Find employee by ID
+    // =============================
+    @Override
+    public Employee findById(String id) {
+
+        // SQL query using employee number
+        String sql = "SELECT * FROM employees WHERE employee_number = ?";
+
+        try (Connection conn = H2DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            // Set employee number value
+            ps.setString(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                // If record exists, return mapped Employee
+                if (rs.next()) return mapRowToEmployee(rs);
+
+                // If no record found, return null
+                return null;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find employee: " + id, e);
+        }
+    }
+
+    // =============================
+    // CREATE: Add new employee
+    // =============================
+    @Override
     public void addEmployee(Employee emp) {
-        List<Employee> employees = getAllEmployees();
-        employees.add(emp);
-        saveAllToCsv(employees);
-    }
 
-    public void updateEmployee(Employee updatedEmp) {
-        List<Employee> employees = getAllEmployees();
-        for (int i = 0; i < employees.size(); i++) {
-            if (employees.get(i).getEmployeeNumber().equals(updatedEmp.getEmployeeNumber())) {
-                employees.set(i, updatedEmp);
-                break;
-            }
+        // Validate uniqueness for phone number and government IDs
+        validateUniqueness(emp);
+
+        // SQL insert statement (all required columns)
+        String sql = """
+            INSERT INTO employees (
+                employee_number,
+                last_name,
+                first_name,
+                birthday,
+                address,
+                phone_number,
+                sss_number,
+                philhealth_number,
+                tin_number,
+                pagibig_number,
+                status,
+                position,
+                supervisor,
+                basic_salary,
+                rice_subsidy,
+                phone_allowance,
+                clothing_allowance,
+                gross_semi_monthly,
+                hourly_rate
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """;
+
+        try (Connection conn = H2DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            // Fill all insert values from Employee object
+            fillInsert(ps, emp);
+
+            // Execute insert
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                "Failed to add employee: " + safe(emp.getEmployeeNumber()), e
+            );
         }
-        saveAllToCsv(employees);
     }
 
+    // =============================
+    // UPDATE: Update employee info
+    // =============================
+    @Override
+    public void updateEmployee(Employee emp) {
+
+        /*
+         * Employee number is NOT updated.
+         * It is only used in WHERE clause.
+         */
+        String sql = """
+            UPDATE employees SET
+                last_name=?,
+                first_name=?,
+                birthday=?,
+                address=?,
+                phone_number=?,
+                sss_number=?,
+                philhealth_number=?,
+                tin_number=?,
+                pagibig_number=?,
+                status=?,
+                position=?,
+                supervisor=?,
+                basic_salary=?,
+                rice_subsidy=?,
+                phone_allowance=?,
+                clothing_allowance=?,
+                gross_semi_monthly=?,
+                hourly_rate=?
+            WHERE employee_number=?
+            """;
+
+        try (Connection conn = H2DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            // Fill update values
+            fillUpdate(ps, emp);
+
+            // Execute update and get affected rows
+            int updated = ps.executeUpdate();
+
+            // If no rows updated, employee does not exist
+            if (updated == 0) {
+                throw new RuntimeException(
+                    "Employee not found: " + safe(emp.getEmployeeNumber())
+                );
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                "Failed to update employee: " + safe(emp.getEmployeeNumber()), e
+            );
+        }
+    }
+
+    // =============================
+    // DELETE: Remove employee
+    // =============================
+    @Override
     public void deleteEmployee(String id) {
-        List<Employee> employees = getAllEmployees();
-        employees.removeIf(e -> e.getEmployeeNumber().equals(id));
-        saveAllToCsv(employees);
-    }
 
-    private void saveAllToCsv(List<Employee> employees) {
-        try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                CSVPrinter printer = new CSVPrinter(new PrintWriter(baos), CSVFormat.DEFAULT)) {
+        /*
+         * Deletion order matters due to foreign key constraints:
+         * 1. Delete attendance records (depends on employees)
+         * 2. Delete user records (linked to employee)
+         * 3. Delete employee record
+         */
+        String deleteAttendanceSql = "DELETE FROM attendance WHERE employee_number = ?";
+        String deleteUserSql = "DELETE FROM users WHERE username = ?";
+        String deleteEmployeeSql = "DELETE FROM employees WHERE employee_number = ?";
 
-            printer.printRecord((Object[]) HEADERS);
-            for (Employee emp : employees) {
-                printer.printRecord(
-                        emp.getEmployeeNumber(), emp.getLastName(), emp.getFirstName(),
-                        emp.getBirthday(), emp.getAddress(), emp.getPhoneNumber(),
-                        emp.getSssNumber(), emp.getPhilhealthNumber(), emp.getTinNumber(),
-                        emp.getPagibigNumber(), emp.getStatus(), emp.getPosition(),
-                        emp.getSupervisor(), emp.getBasicSalary(), emp.getRiceSubsidy(),
-                        emp.getPhoneAllowance(), emp.getClothingAllowance(),
-                        emp.getGrossSemiMonthly(), emp.getHourlyRate());
+        try (Connection conn = H2DatabaseManager.getConnection()) {
+
+            // Step 1: Delete all attendance records for the employee
+            try (PreparedStatement deleteAttendance = conn.prepareStatement(deleteAttendanceSql)) {
+                deleteAttendance.setString(1, id);
+                deleteAttendance.executeUpdate();
             }
-            printer.flush();
 
-            // Write back to classpath resource (for demo - use H2 in production)
-            try (InputStream ignored = getClass().getResourceAsStream(FILE_NAME)) {
+            // Step 2: Delete user record linked to the employee
+            // The username is typically the employee_number
+            try (PreparedStatement deleteUser = conn.prepareStatement(deleteUserSql)) {
+                deleteUser.setString(1, id);
+                deleteUser.executeUpdate();
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+
+            // Step 3: Delete the employee record
+            try (PreparedStatement deleteEmployee = conn.prepareStatement(deleteEmployeeSql)) {
+                deleteEmployee.setString(1, id);
+
+                // If no rows deleted, employee not found
+                if (deleteEmployee.executeUpdate() == 0) {
+                    throw new RuntimeException("Employee not found: " + id);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to delete employee: " + id, e);
         }
     }
 
-    private Employee mapRecordToEmployee(CSVRecord record) {
+    // =============================
+    // Helper: Validate uniqueness
+    // =============================
+    private void validateUniqueness(Employee emp) {
 
-        Employee emp = new Employee();
+        try (Connection conn = H2DatabaseManager.getConnection()) {
 
-        emp.setEmployeeNumber(record.get("Employee #"));
-        emp.setLastName(record.get("Last Name"));
-        emp.setFirstName(record.get("First Name"));
+            // Check phone number
+            if (emp.getPhoneNumber() != null && !emp.getPhoneNumber().isEmpty()) {
+                if (existsValue(conn, "phone_number", emp.getPhoneNumber())) {
+                    throw new RuntimeException(
+                        "Phone number already exists: " + emp.getPhoneNumber()
+                    );
+                }
+            }
 
-        // Proper Date Parsing
-        String birthdayStr = record.get("Birthday");
-        if (birthdayStr != null && !birthdayStr.isBlank()) {
-            emp.setBirthday(LocalDate.parse(birthdayStr, DATE_FORMAT));
+            // Check SSS number
+            if (emp.getSssNumber() != null && !emp.getSssNumber().isEmpty()) {
+                if (existsValue(conn, "sss_number", emp.getSssNumber())) {
+                    throw new RuntimeException(
+                        "SSS number already exists: " + emp.getSssNumber()
+                    );
+                }
+            }
+
+            // Check PhilHealth number
+            if (emp.getPhilhealthNumber() != null && !emp.getPhilhealthNumber().isEmpty()) {
+                if (existsValue(conn, "philhealth_number", emp.getPhilhealthNumber())) {
+                    throw new RuntimeException(
+                        "PhilHealth number already exists: " + emp.getPhilhealthNumber()
+                    );
+                }
+            }
+
+            // Check TIN number
+            if (emp.getTinNumber() != null && !emp.getTinNumber().isEmpty()) {
+                if (existsValue(conn, "tin_number", emp.getTinNumber())) {
+                    throw new RuntimeException(
+                        "TIN number already exists: " + emp.getTinNumber()
+                    );
+                }
+            }
+
+            // Check Pag-IBIG number
+            if (emp.getPagibigNumber() != null && !emp.getPagibigNumber().isEmpty()) {
+                if (existsValue(conn, "pagibig_number", emp.getPagibigNumber())) {
+                    throw new RuntimeException(
+                        "Pag-IBIG number already exists: " + emp.getPagibigNumber()
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Database error during uniqueness validation", e);
         }
-
-        emp.setAddress(record.get("Address"));
-        emp.setPhoneNumber(record.get("Phone Number"));
-        emp.setSssNumber(record.get("SSS #"));
-        emp.setPhilhealthNumber(record.get("Philhealth #"));
-        emp.setTinNumber(record.get("TIN #"));
-        emp.setPagibigNumber(record.get("Pag-ibig #"));
-        emp.setStatus(record.get("Status"));
-        emp.setPosition(record.get("Position"));
-        emp.setSupervisor(record.get("Immediate Supervisor"));
-        emp.setBasicSalary(cleanBigDecimal(record.get("Basic Salary")));
-        emp.setRiceSubsidy(cleanBigDecimal(record.get("Rice Subsidy")));
-        emp.setPhoneAllowance(cleanBigDecimal(record.get("Phone Allowance")));
-        emp.setClothingAllowance(cleanBigDecimal(record.get("Clothing Allowance")));
-        emp.setGrossSemiMonthly(cleanBigDecimal(record.get("Gross Semi-monthly Rate")));
-        emp.setHourlyRate(cleanBigDecimal(record.get("Hourly Rate")));
-
-        return emp;
     }
 
-    private BigDecimal cleanBigDecimal(String val) {
-        if (val == null || val.isEmpty() || val.equalsIgnoreCase("NULL"))
-            return BigDecimal.ZERO;
-        return new BigDecimal(val.replace(",", "").trim());
+    // Helper: Check if a value exists in a column
+    private boolean existsValue(Connection conn, String columnName, String value) throws SQLException {
+
+        String sql = "SELECT COUNT(*) FROM employees WHERE " + columnName + " = ?";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, value);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    // =============================
+    // Helper: Convert DB row to Employee
+    // =============================
+    private Employee mapRowToEmployee(ResultSet rs) throws SQLException {
+
+        Employee e = new Employee();
+
+        // Basic info
+        e.setEmployeeNumber(rs.getString("employee_number"));
+        e.setLastName(rs.getString("last_name"));
+        e.setFirstName(rs.getString("first_name"));
+
+        // Convert SQL Date to LocalDate
+        Date bday = rs.getDate("birthday");
+        e.setBirthday(bday != null ? bday.toLocalDate() : null);
+
+        // Contact info
+        e.setAddress(rs.getString("address"));
+        e.setPhoneNumber(rs.getString("phone_number"));
+
+        // Government numbers
+        e.setSssNumber(rs.getString("sss_number"));
+        e.setPhilhealthNumber(rs.getString("philhealth_number"));
+        e.setTinNumber(rs.getString("tin_number"));
+        e.setPagibigNumber(rs.getString("pagibig_number"));
+
+        // Job info
+        e.setStatus(rs.getString("status"));
+        e.setPosition(rs.getString("position"));
+        e.setSupervisor(rs.getString("supervisor"));
+
+        // Salary values (null-safe)
+        e.setBasicSalary(nz(rs.getBigDecimal("basic_salary")));
+        e.setRiceSubsidy(nz(rs.getBigDecimal("rice_subsidy")));
+        e.setPhoneAllowance(nz(rs.getBigDecimal("phone_allowance")));
+        e.setClothingAllowance(nz(rs.getBigDecimal("clothing_allowance")));
+        e.setGrossSemiMonthly(nz(rs.getBigDecimal("gross_semi_monthly")));
+        e.setHourlyRate(nz(rs.getBigDecimal("hourly_rate")));
+
+        return e;
+    }
+
+    // =============================
+    // Helper: Fill INSERT values
+    // =============================
+    private void fillInsert(PreparedStatement ps, Employee e) throws SQLException {
+
+        // Assign values in correct order for INSERT
+        ps.setString(1, e.getEmployeeNumber());
+        ps.setString(2, e.getLastName());
+        ps.setString(3, e.getFirstName());
+        ps.setDate(4, toSqlDate(e.getBirthday()));
+        ps.setString(5, e.getAddress());
+        ps.setString(6, e.getPhoneNumber());
+        ps.setString(7, e.getSssNumber());
+        ps.setString(8, e.getPhilhealthNumber());
+        ps.setString(9, e.getTinNumber());
+        ps.setString(10, e.getPagibigNumber());
+        ps.setString(11, e.getStatus());
+        ps.setString(12, e.getPosition());
+        ps.setString(13, e.getSupervisor());
+        ps.setBigDecimal(14, nz(e.getBasicSalary()));
+        ps.setBigDecimal(15, nz(e.getRiceSubsidy()));
+        ps.setBigDecimal(16, nz(e.getPhoneAllowance()));
+        ps.setBigDecimal(17, nz(e.getClothingAllowance()));
+        ps.setBigDecimal(18, nz(e.getGrossSemiMonthly()));
+        ps.setBigDecimal(19, nz(e.getHourlyRate()));
+    }
+
+    // =============================
+    // Helper: Fill UPDATE values
+    // =============================
+    private void fillUpdate(PreparedStatement ps, Employee e) throws SQLException {
+
+        // Same as insert but WITHOUT employee number until WHERE
+        ps.setString(1, e.getLastName());
+        ps.setString(2, e.getFirstName());
+        ps.setDate(3, toSqlDate(e.getBirthday()));
+        ps.setString(4, e.getAddress());
+        ps.setString(5, e.getPhoneNumber());
+        ps.setString(6, e.getSssNumber());
+        ps.setString(7, e.getPhilhealthNumber());
+        ps.setString(8, e.getTinNumber());
+        ps.setString(9, e.getPagibigNumber());
+        ps.setString(10, e.getStatus());
+        ps.setString(11, e.getPosition());
+        ps.setString(12, e.getSupervisor());
+        ps.setBigDecimal(13, nz(e.getBasicSalary()));
+        ps.setBigDecimal(14, nz(e.getRiceSubsidy()));
+        ps.setBigDecimal(15, nz(e.getPhoneAllowance()));
+        ps.setBigDecimal(16, nz(e.getClothingAllowance()));
+        ps.setBigDecimal(17, nz(e.getGrossSemiMonthly()));
+        ps.setBigDecimal(18, nz(e.getHourlyRate()));
+
+        // WHERE clause value
+        ps.setString(19, e.getEmployeeNumber());
+    }
+
+    // =============================
+    // Utility helpers
+    // =============================
+
+    // Convert LocalDate to SQL Date
+    private static Date toSqlDate(LocalDate d) {
+        return d == null ? null : Date.valueOf(d);
+    }
+
+    // Replace null BigDecimal with ZERO
+    private static BigDecimal nz(BigDecimal v) {
+        return v == null ? BigDecimal.ZERO : v;
+    }
+
+    // Safe string for error messages
+    private static String safe(String s) {
+        return s == null ? "" : s;
     }
 }
