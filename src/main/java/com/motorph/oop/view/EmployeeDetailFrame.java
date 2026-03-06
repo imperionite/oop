@@ -38,8 +38,7 @@ public class EmployeeDetailFrame extends JFrame {
         content.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         content.setOpaque(false);
 
-        // Personal, Employment, Government, and Financial cards remain exactly as your
-        // original code...
+        // Personal, Employment, Government, and Financial cards
         content.add(createDataCard("Personal Information", new String[][] {
                 { "Employee #", employee.getEmployeeNumber() }, { "Full Name", employee.getFullName() },
                 { "Birthday", formatDate(employee.getBirthday()) }, { "Contact", employee.getPhoneNumber() },
@@ -82,23 +81,99 @@ public class EmployeeDetailFrame extends JFrame {
 
         // ROLE LOGIC FOR btnCompute
         if ("HR".equalsIgnoreCase(userRole)) {
-            // Invisible for HR unless it's their own account
             if (!employee.getEmployeeNumber().equals(loggedInId)) {
                 btnCompute.setVisible(false);
             }
         } else if ("EMPLOYEE".equalsIgnoreCase(userRole)) {
-            // Enabled only for own account
             if (!employee.getEmployeeNumber().equals(loggedInId)) {
                 btnCompute.setEnabled(false);
             }
         } else if ("PAYROLL".equalsIgnoreCase(userRole)) {
-            // Always enabled for Payroll
             btnCompute.setEnabled(true);
         }
 
         calcPanel.add(new JLabel("Payroll Period: "));
         calcPanel.add(monthBox);
         calcPanel.add(btnCompute);
+        
+        // REQUEST LEAVE BUTTON
+        JButton btnRequestLeave = new JButton("Request Leave");
+        styleComputeButton(btnRequestLeave);
+        btnRequestLeave.setBackground(new Color(22, 160, 133)); // Teal green
+        
+        // CORRECTED ROLE LOGIC FOR btnRequestLeave per feedback:
+        // - HR users ARE employees and CAN request leave
+        // - ADMIN users are NOT employees and CANNOT request leave
+        // - Regular EMPLOYEES can request leave for themselves
+        if ("ADMIN".equalsIgnoreCase(userRole)) {
+            // Admin is NOT an employee - cannot request leave
+            btnRequestLeave.setVisible(false);
+        } else if ("HR".equalsIgnoreCase(userRole) || "EMPLOYEE".equalsIgnoreCase(userRole)) {
+            // HR and regular employees CAN request leave
+            // But only for their own account
+            if (employee.getEmployeeNumber().equals(loggedInId)) {
+                btnRequestLeave.setEnabled(true);
+            } else {
+                btnRequestLeave.setVisible(false);
+            }
+        } else {
+            // Other roles (e.g., PAYROLL) - hide button
+            btnRequestLeave.setVisible(false);
+        }
+        
+        btnRequestLeave.addActionListener(e -> {
+            LeaveRequestFormDialog dialog = new LeaveRequestFormDialog(
+                this, 
+                employee.getEmployeeNumber()
+            );
+            dialog.setVisible(true);
+            
+            if (dialog.isSubmitted()) {
+                JOptionPane.showMessageDialog(this,
+                    "Leave request submitted successfully!\nStatus: PENDING\nYou will be notified once reviewed by HR.",
+                    "Leave Request Submitted",
+                    JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+        
+        calcPanel.add(btnRequestLeave);
+        
+        // VIEW LEAVE HISTORY BUTTON
+        JButton btnViewHistory = new JButton("View Leave History");
+        styleComputeButton(btnViewHistory);
+        btnViewHistory.setBackground(new Color(155, 89, 182)); // Purple
+        
+        // ROLE LOGIC FOR btnViewHistory:
+        // - All employees can view their own leave history
+        // - Admin cannot (they are not employees and cannot have leave requests)
+        if ("ADMIN".equalsIgnoreCase(userRole)) {
+            btnViewHistory.setVisible(false);
+        } else if ("HR".equalsIgnoreCase(userRole) || "EMPLOYEE".equalsIgnoreCase(userRole)) {
+            // Only show for own account
+            if (employee.getEmployeeNumber().equals(loggedInId)) {
+                btnViewHistory.setEnabled(true);
+            } else {
+                btnViewHistory.setVisible(false);
+            }
+        } else {
+            btnViewHistory.setVisible(false);
+        }
+        
+        btnViewHistory.addActionListener(e -> {
+            // Open leave history window
+            JFrame historyFrame = new JFrame("My Leave Request History");
+            historyFrame.setSize(900, 500);
+            historyFrame.setLocationRelativeTo(this);
+            historyFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            
+            LeaveHistoryPanel historyPanel = new LeaveHistoryPanel(employee.getEmployeeNumber());
+            historyFrame.add(historyPanel);
+            
+            historyFrame.setVisible(true);
+        });
+        
+        calcPanel.add(btnViewHistory);
+        
         content.add(calcPanel);
 
         add(new JScrollPane(content), BorderLayout.CENTER);
@@ -112,8 +187,6 @@ public class EmployeeDetailFrame extends JFrame {
         btnCompute.addActionListener(e -> runComputation());
     }
 
-    // Retain your original createDataCard, runComputation, and styleComputeButton
-    // methods exactly as they were...
     private JPanel createDataCard(String title, String[][] data, Color color) {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
@@ -176,7 +249,7 @@ public class EmployeeDetailFrame extends JFrame {
         btn.setBorderPainted(false);
         btn.setFont(new Font("SansSerif", Font.BOLD, 14));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setPreferredSize(new Dimension(280, 35));
+        btn.setPreferredSize(new Dimension(200, 35));
     }
 
     private String formatDate(java.time.LocalDate date) {
