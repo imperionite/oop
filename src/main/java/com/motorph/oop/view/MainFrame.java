@@ -22,6 +22,7 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.ListSelectionModel;
 
+import com.motorph.oop.controller.EmployeeController;
 import com.motorph.oop.controller.LeaveRequestController;
 import com.motorph.oop.dao.EmployeeDao;
 import com.motorph.oop.model.Employee;
@@ -29,7 +30,8 @@ import com.motorph.oop.model.Employee;
 public class MainFrame extends JFrame {
 
     private JTable employeeTable;
-    private EmployeeDao dao = new EmployeeDao();
+    // private EmployeeDao dao = new EmployeeDao();
+    private EmployeeController controller = new EmployeeController();
 
     private JButton btnUpdate, btnDelete, btnNew, btnView, btnLogout;
     private JButton btnMonthlyReport, btnYearlyReport;
@@ -110,13 +112,12 @@ public class MainFrame extends JFrame {
         contentPanel.setBorder(BorderFactory.createEmptyBorder(40, 40, 40, 40));
 
         JLabel infoLabel = new JLabel(
-            "<html><h2>IT Audit Module</h2>" +
-            "<p>✅ <b>Accessible for IT users</b> and Admin only</p>" +
-            "<p>🔍 System audit logs, security monitoring, and IT compliance tools " +
-            "will be available here.</p>" +
-            "<p>⚠️ <i>Coming Soon - Under Development</i></p></html>", 
-            SwingConstants.CENTER
-        );
+                "<html><h2>IT Audit Module</h2>" +
+                        "<p>✅ <b>Accessible for IT users</b> and Admin only</p>" +
+                        "<p>🔍 System audit logs, security monitoring, and IT compliance tools " +
+                        "will be available here.</p>" +
+                        "<p>⚠️ <i>Coming Soon - Under Development</i></p></html>",
+                SwingConstants.CENTER);
         infoLabel.setFont(new Font("SansSerif", Font.PLAIN, 16));
         infoLabel.setForeground(new Color(52, 73, 94));
         contentPanel.add(infoLabel);
@@ -126,27 +127,26 @@ public class MainFrame extends JFrame {
         // IT Audit Button (placeholder)
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         buttonPanel.setBackground(Color.WHITE);
-        
+
         JButton btnITAudit = new JButton("🚀 IT Audit");
         styleButton(btnITAudit, new Color(231, 76, 60)); // Red theme for IT
         btnITAudit.setFont(new Font("SansSerif", Font.BOLD, 16));
         btnITAudit.setPreferredSize(new Dimension(200, 50));
-        
+
         btnITAudit.addActionListener(e -> {
             JOptionPane.showMessageDialog(
-                this, 
-                "🔧 IT Audit Module\n\n" +
-                "• System Log Analysis\n" +
-                "• Security Audit Reports\n" +
-                "• User Activity Monitoring\n" +
-                "• Compliance Checks\n\n" +
-                "👤 Current User: " + userRole + " (" + loggedInId + ")\n" +
-                "⏳ Feature coming soon!",
-                "IT Audit - Under Development", 
-                JOptionPane.INFORMATION_MESSAGE
-            );
+                    this,
+                    "🔧 IT Audit Module\n\n" +
+                            "• System Log Analysis\n" +
+                            "• Security Audit Reports\n" +
+                            "• User Activity Monitoring\n" +
+                            "• Compliance Checks\n\n" +
+                            "👤 Current User: " + userRole + " (" + loggedInId + ")\n" +
+                            "⏳ Feature coming soon!",
+                    "IT Audit - Under Development",
+                    JOptionPane.INFORMATION_MESSAGE);
         });
-        
+
         buttonPanel.add(btnITAudit);
         itPanel.add(buttonPanel, BorderLayout.SOUTH);
 
@@ -202,8 +202,8 @@ public class MainFrame extends JFrame {
 
     private void setupEmployeeTable() {
         String[] cols = {
-            "ID", "Last Name", "First Name", "SSS #", 
-            "PhilHealth #", "Position", "Status"
+                "ID", "Last Name", "First Name", "SSS #",
+                "PhilHealth #", "Position", "Status"
         };
 
         DefaultTableModel model = new DefaultTableModel(cols, 0) {
@@ -231,13 +231,12 @@ public class MainFrame extends JFrame {
 
     private void addPayrollTab(JTabbedPane tabbedPane) {
         boolean canViewPayroll = "PAYROLL".equalsIgnoreCase(userRole) || "ADMIN".equalsIgnoreCase(userRole);
-        
+
         if (canViewPayroll) {
             JPanel payrollPanel = new JPanel(new BorderLayout());
             payrollPanel.add(
-                new JLabel("Payroll Reports - Coming Soon", SwingConstants.CENTER),
-                BorderLayout.CENTER
-            );
+                    new JLabel("Payroll Reports - Coming Soon", SwingConstants.CENTER),
+                    BorderLayout.CENTER);
             tabbedPane.addTab("💰 Payroll Reports", payrollPanel);
         }
     }
@@ -317,15 +316,15 @@ public class MainFrame extends JFrame {
                 JOptionPane.showMessageDialog(this, "✅ Leave request submitted successfully!");
             }
         } else {
-            JOptionPane.showMessageDialog(this, "Admin users cannot submit leave requests.", 
-                "Access Denied", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Admin users cannot submit leave requests.",
+                    "Access Denied", JOptionPane.WARNING_MESSAGE);
         }
     }
 
     private void handleViewAction() {
         if (isLimitedAccessUser()) {
             // EMPLOYEE/IT: Own profile only
-            Employee myProfile = dao.findById(loggedInId);
+            Employee myProfile = controller.findEmployeeById(loggedInId);
             if (myProfile != null) {
                 new EmployeeDetailFrame(myProfile, userRole, loggedInId).setVisible(true);
             } else {
@@ -351,38 +350,60 @@ public class MainFrame extends JFrame {
     }
 
     private void handleNewAction() {
-        EmployeeFormDialog dialog = new EmployeeFormDialog(this, null, "Register New Employee", dao);
+
+        EmployeeFormDialog dialog = new EmployeeFormDialog(this, null,
+                "Register New Employee", controller);
+
         dialog.setVisible(true);
 
         if (dialog.isConfirmed()) {
             loadData();
-            JOptionPane.showMessageDialog(this, "New employee added successfully!");
+            JOptionPane.showMessageDialog(this,
+                    "New employee added successfully!");
         }
     }
 
     private void handleUpdateAction() {
+
         Employee selected = getSelectedEmployee();
+
         if (selected != null) {
+
             EmployeeFormDialog dialog = new EmployeeFormDialog(
-                this, selected, "Update Employee Record", dao);
+                    this,
+                    selected,
+                    "Update Employee Record",
+                    controller);
+
             dialog.setVisible(true);
 
             if (dialog.isConfirmed()) {
+
                 loadData();
-                JOptionPane.showMessageDialog(this, "Employee record updated successfully!");
+
+                JOptionPane.showMessageDialog(this,
+                        "Employee record updated successfully!");
             }
         }
     }
 
     private void handleDeleteAction() {
+
         Employee selected = getSelectedEmployee();
+
         if (selected != null) {
+
             int confirm = JOptionPane.showConfirmDialog(
-                this, "Delete " + selected.getFullName() + "?",
-                "Confirm Delete", JOptionPane.YES_NO_OPTION);
+                    this,
+                    "Delete " + selected.getFullName() + "?",
+                    "Confirm Delete",
+                    JOptionPane.YES_NO_OPTION);
 
             if (confirm == JOptionPane.YES_OPTION) {
-                dao.deleteEmployee(selected.getEmployeeNumber());
+
+                controller.deleteEmployee(
+                        selected.getEmployeeNumber());
+
                 loadData();
             }
         }
@@ -397,7 +418,7 @@ public class MainFrame extends JFrame {
 
     private void handleYearlyReportAction() {
         String yearStr = JOptionPane.showInputDialog(
-            this, "Enter Year:", LocalDate.now().getYear());
+                this, "Enter Year:", LocalDate.now().getYear());
         if (yearStr != null && yearStr.matches("\\d{4}")) {
             new PayrollReportFrame("Yearly", yearStr).setVisible(true);
         }
@@ -407,7 +428,7 @@ public class MainFrame extends JFrame {
     private void applySecurity() {
         boolean isHRorAdmin = "HR".equalsIgnoreCase(userRole) || "ADMIN".equalsIgnoreCase(userRole);
         boolean isPayrollOrAdmin = "PAYROLL".equalsIgnoreCase(userRole) || "ADMIN".equalsIgnoreCase(userRole);
-        
+
         // Employee CRUD: HR/Admin ONLY
         btnNew.setVisible(isHRorAdmin);
         btnUpdate.setVisible(isHRorAdmin);
@@ -428,37 +449,39 @@ public class MainFrame extends JFrame {
     }
 
     private void loadData() {
-        if (employeeTable == null) return;
+
+        if (employeeTable == null)
+            return;
 
         DefaultTableModel model = (DefaultTableModel) employeeTable.getModel();
+
         model.setRowCount(0);
 
-        for (Employee e : dao.getAllEmployees()) {
+        for (Employee e : controller.getAllEmployees()) {
+
             model.addRow(new Object[] {
-                e.getEmployeeNumber(),
-                e.getLastName(),
-                e.getFirstName(),
-                e.getSssNumber(),
-                e.getPhilhealthNumber(),
-                e.getPosition(),
-                e.getStatus()
+                    e.getEmployeeNumber(),
+                    e.getLastName(),
+                    e.getFirstName(),
+                    e.getSssNumber(),
+                    e.getPhilhealthNumber(),
+                    e.getPosition(),
+                    e.getStatus()
             });
         }
     }
 
     private Employee findEmployeeById(String id) {
-        return dao.getAllEmployees()
-            .stream()
-            .filter(e -> e.getEmployeeNumber().equals(id))
-            .findFirst()
-            .orElse(null);
+        return controller.findEmployeeById(id);
     }
 
     private Employee getSelectedEmployee() {
-        if (employeeTable == null) return null;
-        
+        if (employeeTable == null)
+            return null;
+
         int row = employeeTable.getSelectedRow();
-        if (row == -1) return null;
+        if (row == -1)
+            return null;
 
         String empId = (String) employeeTable.getValueAt(row, 0);
         return findEmployeeById(empId);
@@ -472,7 +495,7 @@ public class MainFrame extends JFrame {
         btn.setFont(new Font("SansSerif", Font.BOLD, 12));
         btn.setFocusPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
+
         if (btn != btnLogout) {
             btn.setPreferredSize(new Dimension(160, 40));
         }

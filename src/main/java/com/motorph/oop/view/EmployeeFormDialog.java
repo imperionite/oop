@@ -1,7 +1,7 @@
 package com.motorph.oop.view;
 
 import com.motorph.oop.model.Employee;
-import com.motorph.oop.dao.EmployeeDaoInterface;
+import com.motorph.oop.controller.EmployeeController;
 import javax.swing.*;
 import java.awt.*;
 import java.math.BigDecimal;
@@ -14,7 +14,7 @@ public class EmployeeFormDialog extends JDialog {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private Employee employee;
     private boolean confirmed = false;
-    private EmployeeDaoInterface dao;
+    private EmployeeController controller;
     private boolean isEdit;
 
     // Using 19 fields to match all attributes
@@ -26,11 +26,21 @@ public class EmployeeFormDialog extends JDialog {
             "Clothing Allowance", "Gross Semi-monthly", "Hourly Rate"
     };
 
-    public EmployeeFormDialog(Frame parent, Employee emp, String title, EmployeeDaoInterface dao) {
+    public EmployeeFormDialog(Frame parent,
+            Employee emp,
+            String title,
+            EmployeeController controller) {
+
         super(parent, title, true);
-        this.employee = (emp == null) ? new Employee() : emp;
-        this.dao = dao;
+
+        this.employee = (emp == null)
+                ? new Employee()
+                : emp;
+
+        this.controller = controller;
+
         this.isEdit = emp != null;
+
         setupUI(isEdit);
     }
 
@@ -183,43 +193,29 @@ public class EmployeeFormDialog extends JDialog {
     // Handle save with DB validation
     // =============================
     private void attemptSave() {
-        // First validate form field format
+
         if (!mapFieldsToModel()) {
-            return; // mapFieldsToModel shows its own error
+            return;
         }
 
         try {
-            // Try to save to database (validates uniqueness)
+
             if (isEdit) {
-                dao.updateEmployee(employee);
+                controller.updateEmployee(employee);
             } else {
-                dao.addEmployee(employee);
+                controller.addEmployee(employee);
             }
 
-            // Success - close dialog
             confirmed = true;
             dispose();
 
-            // Show success message after dialog closes
-            SwingUtilities.invokeLater(() -> {
-                String action = isEdit ? "updated" : "added";
-                JOptionPane.showMessageDialog(
-                    SwingUtilities.getWindowAncestor(this),
-                    "Employee " + employee.getEmployeeNumber() + " " + action + " successfully!",
-                    "Success",
-                    JOptionPane.INFORMATION_MESSAGE
-                );
-            });
-
         } catch (RuntimeException ex) {
-            // Database validation failed (duplicate records, etc.)
+
             JOptionPane.showMessageDialog(
-                this,
-                ex.getMessage(),
-                "Duplicate Record Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-            // Dialog stays open - user can fix the data and retry
+                    this,
+                    ex.getMessage(),
+                    "Duplicate Record Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 

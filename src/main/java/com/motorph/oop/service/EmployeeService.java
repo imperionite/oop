@@ -21,4 +21,16 @@ public class EmployeeService {
     public Employee findEmployeeById(String id) {
         return employeeDao.findById(id);
     }
+
+    public void addEmployee(Employee employee) {
+        employeeDao.addEmployee(employee);
+    }
+
+    public void updateEmployee(Employee employee) {
+        employeeDao.updateEmployee(employee);
+    }
+
+    public void deleteEmployee(String employeeNumber) {
+        employeeDao.deleteEmployee(employeeNumber);
+    }
 }
