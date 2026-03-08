@@ -5,32 +5,24 @@ import java.math.BigDecimal;
 public class Payslip {
     private String employeeId;
     private String employeeName;
-    private double totalHours;
-    private BigDecimal grossSalary; // Total before deductions
+    private BigDecimal grossSalary;
     private BigDecimal sssDeduction;
     private BigDecimal philhealthDeduction;
     private BigDecimal pagibigDeduction;
     private BigDecimal taxDeduction;
     private BigDecimal netPay;
+    private double totalHours;
 
-    // Default constructor
-    public Payslip() {
-    }
+    private String position;
+    private String status;
+    private BigDecimal basicSalary;
 
-    // Convenience constructor for our PayrollService
     public Payslip(String employeeId, String employeeName) {
         this.employeeId = employeeId;
         this.employeeName = employeeName;
-        // Initialize money with zero to avoid NullPointer
-        this.grossSalary = BigDecimal.ZERO;
-        this.sssDeduction = BigDecimal.ZERO;
-        this.philhealthDeduction = BigDecimal.ZERO;
-        this.pagibigDeduction = BigDecimal.ZERO;
-        this.taxDeduction = BigDecimal.ZERO;
-        this.netPay = BigDecimal.ZERO;
     }
 
-    // --- YOUR GENERATED GETTERS AND SETTERS WILL GO HERE ---
+    // Existing getters/setters...
     public String getEmployeeId() {
         return employeeId;
     }
@@ -47,6 +39,54 @@ public class Payslip {
         this.employeeName = employeeName;
     }
 
+    public BigDecimal getGrossSalary() {
+        return grossSalary != null ? grossSalary : BigDecimal.ZERO;
+    }
+
+    public void setGrossSalary(BigDecimal grossSalary) {
+        this.grossSalary = grossSalary;
+    }
+
+    public BigDecimal getSssDeduction() {
+        return sssDeduction != null ? sssDeduction : BigDecimal.ZERO;
+    }
+
+    public void setSssDeduction(BigDecimal sssDeduction) {
+        this.sssDeduction = sssDeduction;
+    }
+
+    public BigDecimal getPhilhealthDeduction() {
+        return philhealthDeduction != null ? philhealthDeduction : BigDecimal.ZERO;
+    }
+
+    public void setPhilhealthDeduction(BigDecimal philhealthDeduction) {
+        this.philhealthDeduction = philhealthDeduction;
+    }
+
+    public BigDecimal getPagibigDeduction() {
+        return pagibigDeduction != null ? pagibigDeduction : BigDecimal.ZERO;
+    }
+
+    public void setPagibigDeduction(BigDecimal pagibigDeduction) {
+        this.pagibigDeduction = pagibigDeduction;
+    }
+
+    public BigDecimal getTaxDeduction() {
+        return taxDeduction != null ? taxDeduction : BigDecimal.ZERO;
+    }
+
+    public void setTaxDeduction(BigDecimal taxDeduction) {
+        this.taxDeduction = taxDeduction;
+    }
+
+    public BigDecimal getNetPay() {
+        return netPay != null ? netPay : BigDecimal.ZERO;
+    }
+
+    public void setNetPay(BigDecimal netPay) {
+        this.netPay = netPay;
+    }
+
     public double getTotalHours() {
         return totalHours;
     }
@@ -55,51 +95,27 @@ public class Payslip {
         this.totalHours = totalHours;
     }
 
-    public BigDecimal getGrossSalary() {
-        return grossSalary;
+    public String getPosition() {
+        return position != null ? position : "";
     }
 
-    public void setGrossSalary(BigDecimal grossSalary) {
-        this.grossSalary = grossSalary;
+    public void setPosition(String position) {
+        this.position = position;
     }
 
-    public BigDecimal getSssDeduction() {
-        return sssDeduction;
+    public String getStatus() {
+        return status != null ? status : "";
     }
 
-    public void setSssDeduction(BigDecimal sssDeduction) {
-        this.sssDeduction = sssDeduction;
+    public void setStatus(String status) {
+        this.status = status;
     }
 
-    public BigDecimal getPhilhealthDeduction() {
-        return philhealthDeduction;
+    public BigDecimal getBasicSalary() {
+        return basicSalary != null ? basicSalary : BigDecimal.ZERO;
     }
 
-    public void setPhilhealthDeduction(BigDecimal philhealthDeduction) {
-        this.philhealthDeduction = philhealthDeduction;
-    }
-
-    public BigDecimal getPagibigDeduction() {
-        return pagibigDeduction;
-    }
-
-    public void setPagibigDeduction(BigDecimal pagibigDeduction) {
-        this.pagibigDeduction = pagibigDeduction;
-    }
-
-    public BigDecimal getTaxDeduction() {
-        return taxDeduction;
-    }
-
-    public void setTaxDeduction(BigDecimal taxDeduction) {
-        this.taxDeduction = taxDeduction;
-    }
-
-    public BigDecimal getNetPay() {
-        return netPay;
-    }
-
-    public void setNetPay(BigDecimal netPay) {
-        this.netPay = netPay;
+    public void setBasicSalary(BigDecimal basicSalary) {
+        this.basicSalary = basicSalary;
     }
 }

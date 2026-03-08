@@ -1,67 +1,71 @@
 package com.motorph.oop.service;
 
-import com.motorph.oop.dao.AttendanceDaoInterface;
 import com.motorph.oop.dao.EmployeeDaoInterface;
-import com.motorph.oop.dao.H2AttendanceDao;
 import com.motorph.oop.dao.H2EmployeeDao;
-import com.motorph.oop.model.*;
+import com.motorph.oop.model.Employee;
+import com.motorph.oop.model.Payslip;
 
 import java.time.LocalDate;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PayrollReportService {
-    private final EmployeeDaoInterface empDao = new H2EmployeeDao();  
-    private final AttendanceDaoInterface attDao = new H2AttendanceDao(); 
-    private final AttendanceService attService = new AttendanceService();
-    private final PayrollService payService = new PayrollService();
+    private final AttendanceSummaryService attSummary;
+    private final EmployeeDaoInterface empDao;
+    private final PayrollService payrollService;
 
-    public List<Vector<Object>> generateReport(String type, String period) {
-        List<Vector<Object>> reportData = new ArrayList<>();
-        List<Employee> allEmployees = empDao.getAllEmployees();
-        List<Attendance> allAttendance = attDao.getAllAttendance();
+    public PayrollReportService() {
+        this(new H2EmployeeDao(), new AttendanceSummaryService(), new PayrollService());
+    }
 
-        // Determine target year (defaults to current year, e.g., 2026, or specified period)
-        int targetYear;
-        try {
-            targetYear = Integer.parseInt(period);
-        } catch (NumberFormatException e) {
-            targetYear = LocalDate.now().getYear();
-        }
+    public PayrollReportService(EmployeeDaoInterface empDao,
+            AttendanceSummaryService attSummary,
+            PayrollService payrollService) {
+        this.empDao = empDao;
+        this.attSummary = attSummary;
+        this.payrollService = payrollService;
+    }
 
-        for (Employee emp : allEmployees) {
-            double totalHours = 0;
-            final int finalYear = targetYear; // For lambda scope
+    public List<Payslip> generatePayrollReport(String type, String period) {
+        List<Payslip> payslips = new ArrayList<>();
+        List<Employee> employees = empDao.getAllEmployees();
 
-            if (type.equalsIgnoreCase("Monthly")) {
-                int targetMonth = Integer.parseInt(period);
-                totalHours = attService.calculateTotalHours(allAttendance.stream()
-                        .filter(a -> a.getEmployeeNumber().equals(emp.getEmployeeNumber()))
-                        .filter(a -> a.getDate().getMonthValue() == targetMonth)
-                        .collect(Collectors.toList()));
-            } else {
-                // Yearly Logic: Sum hours for the specified year (e.g., 2024 or 2025)
-                totalHours = attService.calculateTotalHours(allAttendance.stream()
-                        .filter(a -> a.getEmployeeNumber().equals(emp.getEmployeeNumber()))
-                        .filter(a -> a.getDate().getYear() == finalYear)
-                        .collect(Collectors.toList()));
-            }
+        int targetYear = parseYear(period);
+        int targetMonth = parseMonth(period);
 
-            // Only add to report if they actually have hours worked in that period
+        for (Employee emp : employees) {
+            double totalHours = type.equalsIgnoreCase("Monthly")
+                    ? attSummary.getTotalHoursForMonth(emp.getEmployeeNumber(), targetMonth)
+                    : attSummary.getTotalHoursForYear(emp.getEmployeeNumber(), targetYear);
+
             if (totalHours > 0) {
-                Payslip p = payService.calculateMonthlyPayroll(emp, totalHours);
-                Vector<Object> row = new Vector<>();
-                row.add(emp.getEmployeeNumber());
-                row.add(emp.getFullName());
-                row.add(String.format("%,.2f", p.getGrossSalary()));
-                row.add(String.format("%,.2f", p.getSssDeduction()));
-                row.add(String.format("%,.2f", p.getPhilhealthDeduction()));
-                row.add(String.format("%,.2f", p.getPagibigDeduction()));
-                row.add(String.format("%,.2f", p.getTaxDeduction()));
-                row.add(String.format("%,.2f", p.getNetPay()));
-                reportData.add(row);
+                Payslip payslip = payrollService.generatePayslip(emp.getEmployeeNumber(), totalHours);
+
+                // Populate additional fields for reports
+                payslip.setPosition(emp.getPosition());
+                payslip.setStatus(emp.getStatus());
+                payslip.setBasicSalary(emp.getBasicSalary());
+                payslip.setTotalHours(totalHours);
+
+                payslips.add(payslip);
             }
         }
-        return reportData;
+        return payslips;
+    }
+
+    private int parseYear(String period) {
+        try {
+            return Integer.parseInt(period);
+        } catch (NumberFormatException e) {
+            return LocalDate.now().getYear();
+        }
+    }
+
+    private int parseMonth(String period) {
+        try {
+            return Integer.parseInt(period);
+        } catch (NumberFormatException e) {
+            return LocalDate.now().getMonthValue();
+        }
     }
 }

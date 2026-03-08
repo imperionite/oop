@@ -17,7 +17,6 @@ public class LeaveHistoryPanel extends JPanel {
     private JTable historyTable;
     private DefaultTableModel tableModel;
 
-    // ✅ FIXED: Only controller constructor
     public LeaveHistoryPanel(String employeeNumber, LeaveRequestController controller) {
         this.employeeNumber = employeeNumber;
         this.controller = controller;
@@ -82,12 +81,10 @@ public class LeaveHistoryPanel extends JPanel {
         btn.setCursor(new Cursor(java.awt.Cursor.HAND_CURSOR));
     }
 
-    // ✅ FIXED: Use getEmployeeLeaves() instead of getLeaveHistory()
     private void loadLeaveHistory() {
         tableModel.setRowCount(0);
 
         try {
-            // ✅ CORRECT METHOD: getEmployeeLeaves() exists in controller
             List<LeaveRequest> leaveHistory = controller.getEmployeeLeaves(employeeNumber);
 
             for (LeaveRequest leave : leaveHistory) {

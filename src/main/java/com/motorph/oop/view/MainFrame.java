@@ -247,6 +247,11 @@ public class MainFrame extends JFrame {
         btnUpdate = new JButton("Update Record");
         btnDelete = new JButton("Delete Record");
 
+        JButton btnPayrollView = new JButton("👥 View Payroll");
+        styleButton(btnPayrollView, new Color(155, 89, 182));
+        btnPayrollView.addActionListener(e -> new PayrollEmployeeViewFrame(userRole, loggedInId).setVisible(true));
+        actionPanel.add(btnPayrollView);
+
         btnMonthlyReport = new JButton("Monthly Report");
         btnYearlyReport = new JButton("Yearly Report");
 
@@ -254,7 +259,7 @@ public class MainFrame extends JFrame {
         btnView = new JButton(viewText);
 
         btnManageLeaves = new JButton("Manage Leave Requests");
-        btnSubmitLeave = new JButton("Submit Leave Request");
+        btnSubmitLeave = new JButton("Leave Request");
 
         styleButton(btnNew, new Color(39, 174, 96));
         styleButton(btnView, new Color(142, 68, 173));
@@ -280,11 +285,12 @@ public class MainFrame extends JFrame {
     private String getProfileButtonText() {
         return switch (userRole.toUpperCase()) {
             case "EMPLOYEE", "IT" -> "👤 My Profile";
-            case "PAYROLL" -> "💰 View Payroll Profiles";
-            case "HR", "ADMIN" -> "👥 Manage Employee Profiles";
+            // case "PAYROLL" -> "💰 View Payroll Profiles";
+            case "HR", "ADMIN" -> "👥 Employee Profiles";
             default -> "👤 Profile";
         };
     }
+
 
     private void setupListeners() {
         btnLogout.addActionListener(e -> {
