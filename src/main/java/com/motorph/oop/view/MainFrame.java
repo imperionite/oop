@@ -24,7 +24,6 @@ import javax.swing.ListSelectionModel;
 
 import com.motorph.oop.controller.EmployeeController;
 import com.motorph.oop.controller.LeaveRequestController;
-import com.motorph.oop.dao.EmployeeDao;
 import com.motorph.oop.model.Employee;
 
 public class MainFrame extends JFrame {

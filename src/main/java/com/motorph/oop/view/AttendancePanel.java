@@ -81,7 +81,7 @@ public class AttendancePanel extends JPanel {
             employeeFilter.addItem(currentEmployeeNumber);
         }
 
-        JButton btnApply = new JButton("Apply Filter");
+        JButton btnApply = new JButton("Load Attendance");
 
         btnApply.addActionListener(e -> loadAttendanceHistory());
 

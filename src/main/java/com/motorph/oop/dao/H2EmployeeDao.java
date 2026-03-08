@@ -114,9 +114,19 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
 
     @Override
     public void deleteEmployee(String id) {
-
-        EmployeeDao employeeDao = new EmployeeDao();
-        employeeDao.deleteEmployee(id);
+        String sql = "DELETE FROM employees WHERE employee_number = ?";
+        try (Connection conn = H2DatabaseManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, id);
+            int rows = pstmt.executeUpdate();
+            if (rows > 0) {
+                System.out.println("Employee deleted: " + id);
+            } else {
+                System.err.println("Employee not found: " + id);
+            }
+        } catch (SQLException e) {
+            System.err.println("H2EmployeeDao.deleteEmployee error: " + e.getMessage());
+        }
     }
 
     @Override
