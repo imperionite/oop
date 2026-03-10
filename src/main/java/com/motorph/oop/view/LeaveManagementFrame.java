@@ -1,35 +1,27 @@
 package com.motorph.oop.view;
 
+import com.motorph.oop.controller.LeaveRequestController;
+
 import javax.swing.*;
 import java.awt.*;
 
-/**
- * Dedicated frame for HR/Admin to manage leave requests.
- * Opens as a separate window with the LeaveApprovalPanel.
- */
 public class LeaveManagementFrame extends JFrame {
     
-    private String currentUsername;
-    private String userRole;
-    
     public LeaveManagementFrame(String username, String role) {
-        this.currentUsername = username;
-        this.userRole = role;
-        setupUI();
+        LeaveRequestController controller = new LeaveRequestController();
+        setupUI(username, role, controller);
     }
     
-    private void setupUI() {
-        setTitle("Leave Request Management - " + userRole);
+    private void setupUI(String username, String role, LeaveRequestController controller) {
+        setTitle("Leave Request Management - " + role);
         setSize(1000, 600);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Don't exit app, just close this window
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         
-        // Add the approval panel
-        LeaveApprovalPanel approvalPanel = new LeaveApprovalPanel(currentUsername, userRole);
+        LeaveApprovalPanel approvalPanel = controller.createLeaveApprovalPanel(username, role);
         add(approvalPanel, BorderLayout.CENTER);
         
-        // Info label at bottom
-        JLabel infoLabel = new JLabel("  Logged in as: " + currentUsername + " (" + userRole + ")");
+        JLabel infoLabel = new JLabel("  Logged in as: " + username + " (" + role + ")");
         infoLabel.setFont(new Font("SansSerif", Font.PLAIN, 11));
         infoLabel.setForeground(Color.GRAY);
         add(infoLabel, BorderLayout.SOUTH);

@@ -1,0 +1,41 @@
+package com.motorph.oop.service;
+
+import com.motorph.oop.dao.EmployeeDaoInterface;
+import com.motorph.oop.dao.H2EmployeeDao;
+import com.motorph.oop.model.Employee;
+import java.util.List;
+
+public class EmployeeService {
+    private final EmployeeDaoInterface employeeDao;
+    private final UserService userService;
+
+    public EmployeeService() {
+        this.employeeDao = new H2EmployeeDao();
+        this.userService = new UserService();
+    }
+
+    public List<Employee> getAllEmployees() {
+        return employeeDao.getAllEmployees();
+    }
+
+    public Employee findEmployeeById(String id) {
+        return employeeDao.findById(id);
+    }
+
+    public void addEmployee(Employee employee) {
+        employeeDao.addEmployee(employee);
+        // Auto-create user account
+        userService.createUserForEmployee(employee.getEmployeeNumber());
+    }
+
+    public void updateEmployee(Employee employee) {
+        employeeDao.updateEmployee(employee);
+    }
+
+    public void deleteEmployee(String employeeNumber) {
+        // Delete associated user first
+        userService.deleteUserByEmployeeNumber(employeeNumber);
+        // Then delete employee
+        employeeDao.deleteEmployee(employeeNumber);
+    }
+}

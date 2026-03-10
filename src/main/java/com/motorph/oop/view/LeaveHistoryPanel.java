@@ -1,135 +1,133 @@
 package com.motorph.oop.view;
 
+import com.motorph.oop.controller.LeaveRequestController;
 import com.motorph.oop.model.LeaveRequest;
-import com.motorph.oop.service.LeaveRequestService;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.util.List;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
-/**
- * Panel for employees to view their own leave request history.
- * Shows all submitted requests with their current status.
- */
 public class LeaveHistoryPanel extends JPanel {
-    
+
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    
-    private LeaveRequestService leaveService;
-    private String employeeNumber;
+    private final LeaveRequestController controller;
+    private final String employeeNumber;
     private JTable historyTable;
     private DefaultTableModel tableModel;
-    
-    public LeaveHistoryPanel(String employeeNumber) {
+
+    public LeaveHistoryPanel(String employeeNumber, LeaveRequestController controller) {
         this.employeeNumber = employeeNumber;
-        this.leaveService = new LeaveRequestService();
+        this.controller = controller;
         setupUI();
         loadLeaveHistory();
     }
-    
+
     private void setupUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         setBackground(Color.WHITE);
-        
-        // Title
+
         JLabel titleLabel = new JLabel("My Leave Request History");
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         titleLabel.setForeground(new Color(52, 73, 94));
         add(titleLabel, BorderLayout.NORTH);
-        
-        // Table
-        String[] columnNames = {"ID", "Start Date", "End Date", "Days", "Reason", "Status", "Submitted", "Reviewed By"};
+
+        String[] columnNames = { "ID", "Start Date", "End Date", "Days", "Reason", "Status", "Submitted", "Reviewed By" };
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // Read-only table
+                return false;
             }
         };
-        
+
         historyTable = new JTable(tableModel);
         historyTable.setFont(new Font("SansSerif", Font.PLAIN, 12));
         historyTable.setRowHeight(25);
         historyTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
         historyTable.getTableHeader().setBackground(new Color(52, 152, 219));
         historyTable.getTableHeader().setForeground(Color.WHITE);
-        
-        // Set column widths
-        historyTable.getColumnModel().getColumn(0).setPreferredWidth(40);  // ID
-        historyTable.getColumnModel().getColumn(1).setPreferredWidth(100); // Start Date
-        historyTable.getColumnModel().getColumn(2).setPreferredWidth(100); // End Date
-        historyTable.getColumnModel().getColumn(3).setPreferredWidth(50);  // Days
-        historyTable.getColumnModel().getColumn(4).setPreferredWidth(200); // Reason
-        historyTable.getColumnModel().getColumn(5).setPreferredWidth(80);  // Status
-        historyTable.getColumnModel().getColumn(6).setPreferredWidth(120); // Submitted
-        historyTable.getColumnModel().getColumn(7).setPreferredWidth(100); // Reviewed By
-        
+
+        // Column widths
+        historyTable.getColumnModel().getColumn(0).setPreferredWidth(40);
+        historyTable.getColumnModel().getColumn(1).setPreferredWidth(100);
+        historyTable.getColumnModel().getColumn(2).setPreferredWidth(100);
+        historyTable.getColumnModel().getColumn(3).setPreferredWidth(50);
+        historyTable.getColumnModel().getColumn(4).setPreferredWidth(200);
+        historyTable.getColumnModel().getColumn(5).setPreferredWidth(80);
+        historyTable.getColumnModel().getColumn(6).setPreferredWidth(120);
+        historyTable.getColumnModel().getColumn(7).setPreferredWidth(100);
+
         JScrollPane scrollPane = new JScrollPane(historyTable);
         add(scrollPane, BorderLayout.CENTER);
-        
-        // Refresh button
+
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttonPanel.setBackground(Color.WHITE);
-        
-        JButton refreshButton = new JButton("Refresh");
-        refreshButton.setBackground(new Color(52, 152, 219));
-        refreshButton.setForeground(Color.WHITE);
-        refreshButton.setFont(new Font("SansSerif", Font.BOLD, 12));
-        refreshButton.setFocusPainted(false);
-        refreshButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        JButton refreshButton = new JButton("🔄 Refresh");
+        styleButton(refreshButton);
         refreshButton.addActionListener(e -> loadLeaveHistory());
-        
         buttonPanel.add(refreshButton);
         add(buttonPanel, BorderLayout.SOUTH);
     }
-    
+
+    private void styleButton(JButton btn) {
+        btn.setBackground(new Color(52, 152, 219));
+        btn.setForeground(Color.WHITE);
+        btn.setFont(new Font("SansSerif", Font.BOLD, 12));
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setCursor(new Cursor(java.awt.Cursor.HAND_CURSOR));
+    }
+
     private void loadLeaveHistory() {
-        // Clear existing rows
         tableModel.setRowCount(0);
-        
-        // Get leave history for this employee
-        List<LeaveRequest> leaveHistory = leaveService.getEmployeeLeaves(employeeNumber);
-        
-        // Populate table
-        for (LeaveRequest leave : leaveHistory) {
-            Object[] row = new Object[8];
-            row[0] = leave.getId();
-            row[1] = leave.getStartDate().format(DATE_FORMAT);
-            row[2] = leave.getEndDate().format(DATE_FORMAT);
-            row[3] = leave.getDaysCount();
-            row[4] = leave.getReason();
-            row[5] = getStatusDisplay(leave.getStatus());
-            row[6] = leave.getSubmittedDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
-            row[7] = leave.getReviewedBy() != null ? leave.getReviewedBy() : "-";
-            
-            tableModel.addRow(row);
-        }
-        
-        // Show message if no records
-        if (leaveHistory.isEmpty()) {
+
+        try {
+            List<LeaveRequest> leaveHistory = controller.getEmployeeLeaves(employeeNumber);
+
+            for (LeaveRequest leave : leaveHistory) {
+                tableModel.addRow(new Object[] {
+                    leave.getId(),
+                    leave.getStartDate().format(DATE_FORMAT),
+                    leave.getEndDate().format(DATE_FORMAT),
+                    controller.calculateDays(leave.getStartDate(), leave.getEndDate()),
+                    leave.getReason(),
+                    getStatusDisplay(leave.getStatus()),
+                    leave.getSubmittedDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
+                    leave.getReviewedBy() != null ? leave.getReviewedBy() : "-"
+                });
+            }
+
+            // ✅ FIXED: Better empty state handling
+            if (leaveHistory.isEmpty()) {
+                tableModel.addRow(new Object[]{
+                    "-", "No records", "found", "-", "Submit your", "first leave", "-", "-"
+                });
+            }
+        } catch (Exception e) {
+            // ✅ BETTER ERROR HANDLING: Show actual error for debugging
+            tableModel.addRow(new Object[]{
+                "ERROR", e.getClass().getSimpleName(), e.getMessage(), 
+                "-", "Check console", "for details", "-", "-"
+            });
+            e.printStackTrace(); // Log full stack trace
             JOptionPane.showMessageDialog(this,
-                "No leave requests found.\nSubmit your first leave request to see it here!",
-                "No Records",
-                JOptionPane.INFORMATION_MESSAGE);
+                "Error loading leave history:\n" + e.getMessage() + "\n\nCheck console for details.",
+                "Database Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-    
+
     private String getStatusDisplay(String status) {
-        // Add visual indicators for status
-        switch (status.toUpperCase()) {
-            case "PENDING":
-                return "⏳ PENDING";
-            case "APPROVED":
-                return "✅ APPROVED";
-            case "REJECTED":
-                return "❌ REJECTED";
-            default:
-                return status;
-        }
+        return switch (status.toUpperCase()) {
+            case "PENDING" -> "⏳ PENDING";
+            case "APPROVED" -> "✅ APPROVED";
+            case "REJECTED" -> "❌ REJECTED";
+            default -> status;
+        };
     }
-    
+
     public void refresh() {
         loadLeaveHistory();
     }

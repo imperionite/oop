@@ -1,61 +1,150 @@
 package com.motorph.oop.view;
 
+import com.motorph.oop.controller.EmployeeController;
+import com.motorph.oop.dao.H2EmployeeDao;
 import com.motorph.oop.model.Employee;
-import com.motorph.oop.dao.EmployeeDaoInterface;
+import com.motorph.oop.service.EmployeeValidator;
 import javax.swing.*;
 import java.awt.*;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EmployeeFormDialog extends JDialog {
-    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private Employee employee;
-    private boolean confirmed = false;
-    private EmployeeDaoInterface dao;
-    private boolean isEdit;
-
-    // Using 19 fields to match all attributes
-    private JTextField[] fields = new JTextField[19];
-    private String[] labels = {
-            "Emp #", "Last Name", "First Name", "Birthday", "Address", "Phone",
-            "SSS #", "Philhealth #", "TIN #", "Pag-Ibig #", "Status", "Position",
-            "Supervisor", "Basic Salary", "Rice Subsidy", "Phone Allowance",
-            "Clothing Allowance", "Gross Semi-monthly", "Hourly Rate"
+    private static final String[] LABELS = {
+            "Emp # *", "Last Name *", "First Name *", "Birthday", "Address",
+            "Phone *", "SSS # *", "Philhealth # *", "TIN *", "Pag-Ibig # *",
+            "Status *", "Position *", "Supervisor", "Basic Salary", "Rice Subsidy",
+            "Phone Allowance", "Clothing Allowance", "Gross Semi-monthly", "Hourly Rate"
     };
 
-    public EmployeeFormDialog(Frame parent, Employee emp, String title, EmployeeDaoInterface dao) {
+    private static final String[] ADD_PLACEHOLDERS = {
+            "10001", "Cruz", "Juan", "1965-02-14", "123 Intramuros, Manila",
+            "918-621-603", "52-0109570-6", "136451303068", "876-809-437-000", "113017988667",
+            "Probationary", "Software Architect", "", "85000.00", "500", "500", "500", "Auto-calc", "Auto-calc"
+    };
+
+    // Status options for dropdown
+    private static final String[] STATUS_OPTIONS = { "Probationary", "Regular" };
+
+    private Employee employee;
+    private boolean confirmed = false;
+    private EmployeeController controller;
+    private boolean isEdit;
+    private JComponent[] inputComponents = new JComponent[19];
+    private JLabel[] errorLabels = new JLabel[19];
+    private List<String> availableSupervisors;
+
+    public EmployeeFormDialog(Frame parent, Employee emp, String title, EmployeeController controller) {
         super(parent, title, true);
         this.employee = (emp == null) ? new Employee() : emp;
-        this.dao = dao;
+        this.controller = controller;
         this.isEdit = emp != null;
+        loadSupervisors();
         setupUI(isEdit);
+    }
+
+    private void loadSupervisors() {
+        availableSupervisors = new ArrayList<>();
+        availableSupervisors.add("");
+        try {
+            H2EmployeeDao dao = new H2EmployeeDao();
+            List<Employee> employees = dao.getAllEmployees();
+            for (Employee e : employees) {
+                String fullName = String.format("%s, %s", e.getLastName(), e.getFirstName());
+                availableSupervisors.add(fullName);
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to load supervisors: " + e.getMessage());
+        }
     }
 
     private void setupUI(boolean isEdit) {
         setTitle(isEdit ? "Edit Employee Record" : "Register New Employee");
         setLayout(new BorderLayout());
 
-        // Use a scrollable panel with a 2-column grid
-        JPanel container = new JPanel(new GridLayout(0, 2, 15, 8));
+        JPanel container = new JPanel(new GridLayout(0, 3, 10, 8));
         container.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         container.setBackground(Color.WHITE);
 
-        for (int i = 0; i < labels.length; i++) {
-            JLabel lbl = new JLabel(labels[i] + ":");
+        for (int i = 0; i < LABELS.length; i++) {
+            JLabel lbl = new JLabel(LABELS[i]);
             lbl.setFont(new Font("SansSerif", Font.BOLD, 12));
             container.add(lbl);
 
-            fields[i] = new JTextField();
-            container.add(fields[i]);
+            // Status (10) and Supervisor (12) use ComboBox
+            if (i == 10) {
+                JComboBox<String> statusCombo = new JComboBox<>(STATUS_OPTIONS);
+                statusCombo.setPreferredSize(new Dimension(200, 25));
+                inputComponents[i] = statusCombo;
+                container.add(statusCombo);
+            } else if (i == 12) {
+                JComboBox<String> supervisorCombo = new JComboBox<>(availableSupervisors.toArray(new String[0]));
+                supervisorCombo.setPreferredSize(new Dimension(200, 25));
+                inputComponents[i] = supervisorCombo;
+                container.add(supervisorCombo);
+            } else {
+                JTextField field = new JTextField();
+                field.setBackground(Color.WHITE);
+                if (!isEdit) {
+                    field.setText(ADD_PLACEHOLDERS[i]);
+                    field.setForeground(Color.GRAY);
+                    setupPlaceholder(field, ADD_PLACEHOLDERS[i]);
+                }
+                inputComponents[i] = field;
+                container.add(field);
+            }
+
+            errorLabels[i] = new JLabel("");
+            errorLabels[i].setForeground(Color.RED);
+            errorLabels[i].setFont(new Font("SansSerif", Font.PLAIN, 10));
+            container.add(errorLabels[i]);
         }
 
-        if (isEdit)
+        if (isEdit) {
             populateFields();
+        } else {
+            setDefaultValues();
+        }
 
-        // Footer Action Panel
+        JPanel footer = createFooter();
+        add(new JScrollPane(container), BorderLayout.CENTER);
+        add(footer, BorderLayout.SOUTH);
+        setSize(750, 850);
+        setLocationRelativeTo(getOwner());
+    }
+
+    private void setupPlaceholder(JTextField field, String placeholderText) {
+        field.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                if (field.getText().equals(placeholderText)) {
+                    field.setText("");
+                    field.setForeground(Color.BLACK);
+                }
+            }
+
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                if (field.getText().isEmpty()) {
+                    field.setForeground(Color.GRAY);
+                    field.setText(placeholderText);
+                }
+            }
+        });
+    }
+
+    private void setDefaultValues() {
+        JTextField riceField = (JTextField) inputComponents[14];
+        JTextField phoneField = (JTextField) inputComponents[15];
+        JTextField clothingField = (JTextField) inputComponents[16];
+
+        riceField.setText("500");
+        riceField.setForeground(Color.BLACK);
+        phoneField.setText("500");
+        phoneField.setForeground(Color.BLACK);
+        clothingField.setText("500");
+        clothingField.setForeground(Color.BLACK);
+    }
+
+    private JPanel createFooter() {
         JPanel footer = new JPanel(new GridLayout(1, 2, 10, 0));
         footer.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
         footer.setBackground(Color.WHITE);
@@ -70,12 +159,7 @@ public class EmployeeFormDialog extends JDialog {
 
         footer.add(btnCancel);
         footer.add(btnSave);
-
-        add(new JScrollPane(container), BorderLayout.CENTER);
-        add(footer, BorderLayout.SOUTH);
-
-        setSize(500, 750);
-        setLocationRelativeTo(getOwner());
+        return footer;
     }
 
     private void styleButton(JButton btn, Color color) {
@@ -88,139 +172,98 @@ public class EmployeeFormDialog extends JDialog {
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
+    @SuppressWarnings("unchecked")
     private void populateFields() {
-        fields[0].setText(employee.getEmployeeNumber());
-        fields[0].setEditable(false);
-        fields[1].setText(employee.getLastName());
-        fields[2].setText(employee.getFirstName());
+        ((JTextField) inputComponents[0]).setText(employee.getEmployeeNumber());
+        ((JTextField) inputComponents[0]).setEditable(false);
+        ((JTextField) inputComponents[1]).setText(employee.getLastName());
+        ((JTextField) inputComponents[2]).setText(employee.getFirstName());
+
         if (employee.getBirthday() != null) {
-            fields[3].setText(employee.getBirthday().format(DATE_FORMAT));
+            ((JTextField) inputComponents[3]).setText(employee.getBirthday().toString());
         }
-        fields[4].setText(employee.getAddress());
-        fields[5].setText(employee.getPhoneNumber());
-        fields[6].setText(employee.getSssNumber());
-        fields[7].setText(employee.getPhilhealthNumber());
-        fields[8].setText(employee.getTinNumber());
-        fields[9].setText(employee.getPagibigNumber());
-        fields[10].setText(employee.getStatus());
-        fields[11].setText(employee.getPosition());
-        fields[12].setText(employee.getSupervisor());
-        fields[13].setText(employee.getBasicSalary().toString());
-        fields[14].setText(employee.getRiceSubsidy().toString());
-        fields[15].setText(employee.getPhoneAllowance().toString());
-        fields[16].setText(employee.getClothingAllowance().toString());
-        fields[17].setText(employee.getGrossSemiMonthly().toString());
-        fields[18].setText(employee.getHourlyRate().toString());
+
+        ((JTextField) inputComponents[4]).setText(employee.getAddress());
+        ((JTextField) inputComponents[5]).setText(employee.getPhoneNumber());
+        ((JTextField) inputComponents[6]).setText(employee.getSssNumber());
+        ((JTextField) inputComponents[7]).setText(employee.getPhilhealthNumber());
+        ((JTextField) inputComponents[8]).setText(employee.getTinNumber());
+        ((JTextField) inputComponents[9]).setText(employee.getPagibigNumber());
+
+        // Status dropdown
+        ((JComboBox<String>) inputComponents[10]).setSelectedItem(employee.getStatus());
+
+        ((JTextField) inputComponents[11]).setText(employee.getPosition());
+
+        // Supervisor dropdown
+        String supervisor = employee.getSupervisor();
+        if (supervisor != null && !supervisor.isEmpty()) {
+            ((JComboBox<String>) inputComponents[12]).setSelectedItem(supervisor);
+        }
+
+        ((JTextField) inputComponents[13]).setText(employee.getBasicSalary().toString());
+        ((JTextField) inputComponents[14]).setText(employee.getRiceSubsidy().toString());
+        ((JTextField) inputComponents[15]).setText(employee.getPhoneAllowance().toString());
+        ((JTextField) inputComponents[16]).setText(employee.getClothingAllowance().toString());
+        ((JTextField) inputComponents[17]).setText(employee.getGrossSemiMonthly().toString());
+        ((JTextField) inputComponents[18]).setText(employee.getHourlyRate().toString());
     }
 
-    private boolean mapFieldsToModel() {
-        String birthdayText = fields[3].getText().trim();
+    private void attemptSave() {
+        for (JLabel errorLabel : errorLabels) {
+            errorLabel.setText("");
+        }
+
+        String[] fieldTexts = extractFieldTexts();
+        EmployeeValidator.ValidationResult result = EmployeeValidator.validateAndPopulate(fieldTexts, !isEdit,
+                availableSupervisors);
+
+        if (!result.isValid()) {
+            String[] errors = result.getErrors();
+            for (int i = 0; i < errors.length && i < errorLabels.length; i++) {
+                if (errors[i] != null) {
+                    errorLabels[i].setText(errors[i]);
+                }
+            }
+            return;
+        }
+
+        this.employee = result.getEmployee();
+
         try {
-            // Textual fields
-            employee.setEmployeeNumber(fields[0].getText().trim());
-            employee.setLastName(fields[1].getText().trim());
-            employee.setFirstName(fields[2].getText().trim());
-            // employee.setBirthday(fields[3].getText().trim());
-            if (!birthdayText.isEmpty()) {
-                employee.setBirthday(LocalDate.parse(birthdayText, DATE_FORMAT));
+            if (isEdit) {
+                controller.updateEmployee(employee);
             } else {
-                employee.setBirthday(null);
+                controller.addEmployee(employee);
             }
-            employee.setAddress(fields[4].getText().trim());
-            employee.setPhoneNumber(fields[5].getText().trim());
-            employee.setSssNumber(fields[6].getText().trim());
-            employee.setPhilhealthNumber(fields[7].getText().trim());
-            employee.setTinNumber(fields[8].getText().trim());
-            employee.setPagibigNumber(fields[9].getText().trim());
-            employee.setStatus(fields[10].getText().trim());
-            employee.setPosition(fields[11].getText().trim());
-            employee.setSupervisor(fields[12].getText().trim());
-
-            // Financial Parsing
-            BigDecimal basic = parseBigDecimal(fields[13].getText());
-            employee.setBasicSalary(basic);
-            employee.setRiceSubsidy(parseBigDecimal(fields[14].getText()));
-            employee.setPhoneAllowance(parseBigDecimal(fields[15].getText()));
-            employee.setClothingAllowance(parseBigDecimal(fields[16].getText()));
-
-            // Gross Semi-monthly and Hourly Rate: User input or auto-calculate
-            String grossSemiInput = fields[17].getText().trim();
-            String hourlyInput = fields[18].getText().trim();
-
-            // Auto-calculate only if empty
-            if (grossSemiInput.isEmpty()) {
-                // Semi-monthly: Basic / 2
-                employee.setGrossSemiMonthly(basic.divide(new BigDecimal("2"), 2, RoundingMode.HALF_UP));
-            } else {
-                employee.setGrossSemiMonthly(parseBigDecimal(grossSemiInput));
-            }
-
-            if (hourlyInput.isEmpty()) {
-                // Hourly: Basic / 160 (assuming 160 working hours per month)
-                employee.setHourlyRate(basic.divide(new BigDecimal("160"), 2, RoundingMode.HALF_UP));
-            } else {
-                employee.setHourlyRate(parseBigDecimal(hourlyInput));
-            }
-
-            return true;
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Invalid entry in numeric fields. Please use numbers only.",
-                    "Input Error", JOptionPane.ERROR_MESSAGE);
-            return false;
+            confirmed = true;
+            JOptionPane.showMessageDialog(this, "Employee saved successfully!",
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
+            dispose();
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Save Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    private BigDecimal parseBigDecimal(String text) {
-        String clean = text.replaceAll("[^\\d.]", "");
-        return clean.isEmpty() ? BigDecimal.ZERO : new BigDecimal(clean);
+    @SuppressWarnings("unchecked")
+    private String[] extractFieldTexts() {
+        String[] fieldTexts = new String[19];
+        for (int i = 0; i < 19; i++) {
+            if (i == 10) { // Status ComboBox
+                fieldTexts[i] = (String) ((JComboBox<String>) inputComponents[i]).getSelectedItem();
+            } else if (i == 12) { // Supervisor ComboBox
+                fieldTexts[i] = (String) ((JComboBox<String>) inputComponents[i]).getSelectedItem();
+            } else {
+                JTextField field = (JTextField) inputComponents[i];
+                String text = field.getText().trim();
+                fieldTexts[i] = (!isEdit && text.equals(ADD_PLACEHOLDERS[i])) ? "" : text;
+            }
+        }
+        return fieldTexts;
     }
 
     public Employee getEmployee() {
         return employee;
-    }
-
-    // =============================
-    // Handle save with DB validation
-    // =============================
-    private void attemptSave() {
-        // First validate form field format
-        if (!mapFieldsToModel()) {
-            return; // mapFieldsToModel shows its own error
-        }
-
-        try {
-            // Try to save to database (validates uniqueness)
-            if (isEdit) {
-                dao.updateEmployee(employee);
-            } else {
-                dao.addEmployee(employee);
-            }
-
-            // Success - close dialog
-            confirmed = true;
-            dispose();
-
-            // Show success message after dialog closes
-            SwingUtilities.invokeLater(() -> {
-                String action = isEdit ? "updated" : "added";
-                JOptionPane.showMessageDialog(
-                    SwingUtilities.getWindowAncestor(this),
-                    "Employee " + employee.getEmployeeNumber() + " " + action + " successfully!",
-                    "Success",
-                    JOptionPane.INFORMATION_MESSAGE
-                );
-            });
-
-        } catch (RuntimeException ex) {
-            // Database validation failed (duplicate records, etc.)
-            JOptionPane.showMessageDialog(
-                this,
-                ex.getMessage(),
-                "Duplicate Record Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-            // Dialog stays open - user can fix the data and retry
-        }
     }
 
     public boolean isConfirmed() {

@@ -14,13 +14,13 @@ public class H2UserDao {
     public String authenticate(String username, String password) {
         String hashedInput = hashPassword(password.trim());
         String sql = "SELECT role FROM users WHERE username = ? AND password_hash = ?";
-        
+
         try (Connection conn = H2DatabaseManager.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
             pstmt.setString(1, username.trim());
             pstmt.setString(2, hashedInput);
-            
+
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     return rs.getString("role");
@@ -32,7 +32,7 @@ public class H2UserDao {
         return null;
     }
 
-    // ✅ PERFECT: Uses Employee.determineRole() from CSV data
+    // Uses Employee.determineRole() from CSV data
     public void initializeCredentialsFromCSV() {
         try (Connection conn = H2DatabaseManager.getConnection()) {
             // 1. Clear existing users
@@ -53,10 +53,11 @@ public class H2UserDao {
                 System.out.println("✅ Admin created: admin/admin123");
             }
 
-            // 3. Read employees.csv → Create Employee objects → Use Employee.determineRole()
+            // 3. Read employees.csv → Create Employee objects → Use
+            // Employee.determineRole()
             int userCount = 0;
             try (InputStream is = H2UserDao.class.getClassLoader().getResourceAsStream("employees.csv");
-                 BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
 
                 reader.readLine(); // Skip header
                 String line;
@@ -64,12 +65,12 @@ public class H2UserDao {
                 while ((line = reader.readLine()) != null) {
                     String[] fields = parseCSVLine(line);
                     if (fields.length >= 12) {
-                        // ✅ CREATE Employee object from CSV row
+                        // CREATE Employee object from CSV row
                         Employee emp = new Employee();
                         emp.setEmployeeNumber(fields[0].trim());
                         emp.setPosition(fields[11].trim()); // Position column (index 11)
-                        
-                        // ✅ USE Employee's own determineRole() method!
+
+                        // USE Employee's own determineRole() method!
                         String role = emp.determineRole().name();
                         String username = "user-" + emp.getEmployeeNumber();
 
@@ -93,12 +94,43 @@ public class H2UserDao {
         }
     }
 
+    public void createUser(String username, String passwordHash, String role) {
+        String sql = "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)";
+        try (Connection conn = H2DatabaseManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, username);
+            pstmt.setString(2, passwordHash);
+            pstmt.setString(3, role);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("Failed to create user " + username + ": " + e.getMessage());
+            // Ignore if user already exists
+            if (!e.getMessage().contains("already exists")) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    public void deleteUser(String username) {
+        String sql = "DELETE FROM users WHERE username = ?";
+        try (Connection conn = H2DatabaseManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, username);
+            int deleted = pstmt.executeUpdate();
+            if (deleted > 0) {
+                System.out.println("User deleted: " + username);
+            }
+        } catch (SQLException e) {
+            System.err.println("Failed to delete user " + username + ": " + e.getMessage());
+        }
+    }
+
     // Fixed CSV parser (handles commas in addresses)
     private String[] parseCSVLine(String line) {
         List<String> fields = new ArrayList<>();
         boolean inQuotes = false;
         StringBuilder field = new StringBuilder();
-        
+
         for (int i = 0; i < line.length(); i++) {
             char c = line.charAt(i);
             if (c == '"') {
@@ -121,7 +153,8 @@ public class H2UserDao {
             StringBuilder hexString = new StringBuilder();
             for (byte b : hash) {
                 String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) hexString.append('0');
+                if (hex.length() == 1)
+                    hexString.append('0');
                 hexString.append(hex);
             }
             return hexString.toString();

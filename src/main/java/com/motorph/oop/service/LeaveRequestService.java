@@ -1,109 +1,105 @@
 package com.motorph.oop.service;
 
-import com.motorph.oop.dao.H2LeaveRequestDao;
 import com.motorph.oop.dao.LeaveRequestDaoInterface;
+import com.motorph.oop.dao.H2LeaveRequestDao;
 import com.motorph.oop.model.LeaveRequest;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Service layer for Leave Request business logic.
- * Handles validation and coordination between UI and DAO.
+ * Business logic layer for Leave Requests. No DB/UI concerns.
  */
 public class LeaveRequestService {
-    
+
     private final LeaveRequestDaoInterface leaveDao;
-    
+
     public LeaveRequestService() {
         this.leaveDao = new H2LeaveRequestDao();
     }
-    
-    /**
-     * Submit a new leave request with validation.
-     * @return true if successful, false if validation fails
-     */
+
     public boolean submitLeaveRequest(LeaveRequest leave) {
-        // Validation 1: Check date range is valid
-        if (!leave.isValidDateRange()) {
-            System.err.println("❌ Invalid date range: start must be before or equal to end");
+        // Validation 1: Date range valid
+        if (!isValidDateRange(leave.getStartDate(), leave.getEndDate())) {
+            System.err.println("❌ Invalid date range");
             return false;
         }
-        
-        // Validation 2: Check start date is not in the past
+
+        // Validation 2: Future dates only
         if (leave.getStartDate().isBefore(LocalDate.now())) {
-            System.err.println("❌ Cannot request leave for past dates");
+            System.err.println("❌ Cannot request past dates");
             return false;
         }
-        
-        // Validation 3: Check for overlapping approved leaves
-        List<LeaveRequest> existingLeaves = leaveDao.getLeavesByEmployee(leave.getEmployeeNumber());
-        boolean hasOverlap = existingLeaves.stream()
-                .filter(LeaveRequest::isApproved)
-                .anyMatch(existing -> leave.overlapsWith(existing));
-        
-        if (hasOverlap) {
-            System.err.println("❌ Leave request overlaps with existing approved leave");
+
+        // Validation 3: No overlap with approved leaves
+        if (hasOverlappingApprovedLeave(leave)) {
+            System.err.println("❌ Overlaps with approved leave");
             return false;
         }
-        
-        // All validations passed - submit to database
+
+        // Set defaults before DAO
+        leave.setStatus("PENDING");
+        leave.setSubmittedDate(LocalDateTime.now());
         leaveDao.submitLeave(leave);
         return true;
     }
-    
-    /**
-     * Get all leave requests for a specific employee.
-     */
+
     public List<LeaveRequest> getEmployeeLeaves(String employeeNumber) {
         return leaveDao.getLeavesByEmployee(employeeNumber);
     }
-    
-    /**
-     * Get all pending leave requests (for HR/Admin approval).
-     */
+
     public List<LeaveRequest> getPendingLeaves() {
         return leaveDao.getLeavesByStatus("PENDING");
     }
-    
-    /**
-     * Get leave history (approved/rejected) for an employee.
-     */
+
     public List<LeaveRequest> getLeaveHistory(String employeeNumber) {
         return leaveDao.getLeavesByEmployee(employeeNumber).stream()
-                .filter(leave -> !leave.isPending())
+                .filter(leave -> !"PENDING".equalsIgnoreCase(leave.getStatus()))
                 .collect(Collectors.toList());
     }
-    
-    /**
-     * Approve a leave request.
-     */
+
     public void approveLeave(int leaveId, String reviewerUsername) {
         leaveDao.updateLeaveStatus(leaveId, "APPROVED", reviewerUsername);
     }
-    
-    /**
-     * Reject a leave request.
-     */
+
     public void rejectLeave(int leaveId, String reviewerUsername) {
         leaveDao.updateLeaveStatus(leaveId, "REJECTED", reviewerUsername);
     }
-    
-    /**
-     * Get all leave requests (for HR reports).
-     */
+
     public List<LeaveRequest> getAllLeaves() {
         return leaveDao.getAllLeaves();
     }
-    
-    /**
-     * Calculate total approved leave days for an employee.
-     */
+
     public long getTotalApprovedDays(String employeeNumber) {
         return leaveDao.getLeavesByEmployee(employeeNumber).stream()
-                .filter(LeaveRequest::isApproved)
-                .mapToLong(LeaveRequest::getDaysCount)
+                .filter(leave -> "APPROVED".equalsIgnoreCase(leave.getStatus()))
+                .mapToLong(this::calculateDays)
                 .sum();
+    }
+
+    // Pure business logic methods (Service responsibility)
+    private boolean isValidDateRange(LocalDate start, LocalDate end) {
+        return start != null && end != null && !start.isAfter(end);
+    }
+
+    private boolean hasOverlappingApprovedLeave(LeaveRequest newLeave) {
+        List<LeaveRequest> existing = leaveDao.getLeavesByEmployee(newLeave.getEmployeeNumber());
+        return existing.stream()
+                .filter(leave -> "APPROVED".equalsIgnoreCase(leave.getStatus()))
+                .anyMatch(approvedLeave -> overlaps(newLeave, approvedLeave));
+    }
+
+    private boolean overlaps(LeaveRequest leave1, LeaveRequest leave2) {
+        return !(leave1.getEndDate().isBefore(leave2.getStartDate()) ||
+                leave1.getStartDate().isAfter(leave2.getEndDate()));
+    }
+
+    private long calculateDays(LeaveRequest leave) {
+        if (!isValidDateRange(leave.getStartDate(), leave.getEndDate())) {
+            return 0;
+        }
+        return java.time.temporal.ChronoUnit.DAYS.between(leave.getStartDate(), leave.getEndDate()) + 1;
     }
 }

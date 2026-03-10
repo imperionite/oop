@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS employees (
     philhealth_number VARCHAR(20) UNIQUE,
     tin_number VARCHAR(20) UNIQUE,
     pagibig_number VARCHAR(20) UNIQUE,
-    status VARCHAR(20),
+    status VARCHAR(20) DEFAULT 'Probationary',
     position VARCHAR(50),
     supervisor VARCHAR(100),
     basic_salary DECIMAL(10,2),
@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS employees (
     gross_semi_monthly DECIMAL(10,2),
     hourly_rate DECIMAL(10,2)
 );
+
 
 CREATE TABLE IF NOT EXISTS attendance (
     id INT AUTO_INCREMENT PRIMARY KEY,

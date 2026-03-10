@@ -2,6 +2,7 @@ package com.motorph.oop.view;
 
 import com.motorph.oop.model.*;
 import com.motorph.oop.service.*;
+import com.motorph.oop.controller.LeaveRequestController;
 import com.motorph.oop.dao.AttendanceDaoInterface;
 import com.motorph.oop.dao.H2AttendanceDao;
 
@@ -18,6 +19,7 @@ public class EmployeeDetailFrame extends JFrame {
     private String loggedInId;
 
     private static final DateTimeFormatter DISPLAY_DATE_FORMAT = DateTimeFormatter.ofPattern("MMMM dd, yyyy");
+    private LeaveRequestController leaveController = new LeaveRequestController();
 
     public EmployeeDetailFrame(Employee employee, String role, String loggedInId) {
         this.employee = employee;
@@ -96,82 +98,50 @@ public class EmployeeDetailFrame extends JFrame {
         calcPanel.add(monthBox);
         calcPanel.add(btnCompute);
         
-        // REQUEST LEAVE BUTTON
+        // EQUEST LEAVE BUTTON - ALL employees can request for THEMSELVES
         JButton btnRequestLeave = new JButton("Request Leave");
         styleComputeButton(btnRequestLeave);
-        btnRequestLeave.setBackground(new Color(22, 160, 133)); // Teal green
+        btnRequestLeave.setBackground(new Color(22, 160, 133));
         
-        // CORRECTED ROLE LOGIC FOR btnRequestLeave per feedback:
-        // - HR users ARE employees and CAN request leave
-        // - ADMIN users are NOT employees and CANNOT request leave
-        // - Regular EMPLOYEES can request leave for themselves
-        if ("ADMIN".equalsIgnoreCase(userRole)) {
-            // Admin is NOT an employee - cannot request leave
-            btnRequestLeave.setVisible(false);
-        } else if ("HR".equalsIgnoreCase(userRole) || "EMPLOYEE".equalsIgnoreCase(userRole)) {
-            // HR and regular employees CAN request leave
-            // But only for their own account
-            if (employee.getEmployeeNumber().equals(loggedInId)) {
-                btnRequestLeave.setEnabled(true);
-            } else {
-                btnRequestLeave.setVisible(false);
-            }
-        } else {
-            // Other roles (e.g., PAYROLL) - hide button
-            btnRequestLeave.setVisible(false);
-        }
+        boolean canRequestLeave = !"ADMIN".equalsIgnoreCase(userRole) && 
+                                 employee.getEmployeeNumber().equals(loggedInId);
+        btnRequestLeave.setVisible(canRequestLeave);
+        btnRequestLeave.setEnabled(canRequestLeave);
         
         btnRequestLeave.addActionListener(e -> {
-            LeaveRequestFormDialog dialog = new LeaveRequestFormDialog(
-                this, 
-                employee.getEmployeeNumber()
-            );
+            LeaveRequestFormDialog dialog = leaveController.createLeaveRequestDialog(this, employee.getEmployeeNumber());
             dialog.setVisible(true);
             
             if (dialog.isSubmitted()) {
                 JOptionPane.showMessageDialog(this,
-                    "Leave request submitted successfully!\nStatus: PENDING\nYou will be notified once reviewed by HR.",
-                    "Leave Request Submitted",
-                    JOptionPane.INFORMATION_MESSAGE);
+                    "✅ Leave request submitted successfully!\nStatus: PENDING\nYou will be notified once reviewed by HR.",
+                    "Leave Request Submitted", JOptionPane.INFORMATION_MESSAGE);
             }
         });
-        
         calcPanel.add(btnRequestLeave);
         
-        // VIEW LEAVE HISTORY BUTTON
+        // VIEW LEAVE HISTORY BUTTON - ALL employees can view THEIR OWN history
         JButton btnViewHistory = new JButton("View Leave History");
         styleComputeButton(btnViewHistory);
-        btnViewHistory.setBackground(new Color(155, 89, 182)); // Purple
+        btnViewHistory.setBackground(new Color(155, 89, 182));
         
-        // ROLE LOGIC FOR btnViewHistory:
-        // - All employees can view their own leave history
-        // - Admin cannot (they are not employees and cannot have leave requests)
-        if ("ADMIN".equalsIgnoreCase(userRole)) {
-            btnViewHistory.setVisible(false);
-        } else if ("HR".equalsIgnoreCase(userRole) || "EMPLOYEE".equalsIgnoreCase(userRole)) {
-            // Only show for own account
-            if (employee.getEmployeeNumber().equals(loggedInId)) {
-                btnViewHistory.setEnabled(true);
-            } else {
-                btnViewHistory.setVisible(false);
-            }
-        } else {
-            btnViewHistory.setVisible(false);
-        }
+        // Include PAYROLL/IT - ALL non-Admin employees see OWN history
+        boolean canViewHistory = !"ADMIN".equalsIgnoreCase(userRole) && 
+                                employee.getEmployeeNumber().equals(loggedInId);
+        
+        btnViewHistory.setVisible(canViewHistory);
+        btnViewHistory.setEnabled(canViewHistory);
         
         btnViewHistory.addActionListener(e -> {
-            // Open leave history window
-            JFrame historyFrame = new JFrame("My Leave Request History");
+            LeaveHistoryPanel historyPanel = leaveController.createLeaveHistoryPanel(employee.getEmployeeNumber());
+            JFrame historyFrame = new JFrame("Leave Request History - " + employee.getFullName());
             historyFrame.setSize(900, 500);
             historyFrame.setLocationRelativeTo(this);
             historyFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            
-            LeaveHistoryPanel historyPanel = new LeaveHistoryPanel(employee.getEmployeeNumber());
-            historyFrame.add(historyPanel);
-            
+            historyFrame.getContentPane().setLayout(new BorderLayout());
+            historyFrame.add(new JScrollPane(historyPanel), BorderLayout.CENTER);
             historyFrame.setVisible(true);
         });
-        
         calcPanel.add(btnViewHistory);
         
         content.add(calcPanel);
@@ -242,7 +212,7 @@ public class EmployeeDetailFrame extends JFrame {
     }
 
     private void styleComputeButton(JButton btn) {
-        btn.setBackground(new Color(211, 84, 0)); // Pumpkin Orange
+        btn.setBackground(new Color(211, 84, 0));
         btn.setForeground(Color.WHITE);
         btn.setFocusPainted(false);
         btn.setOpaque(true);
