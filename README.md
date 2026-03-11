@@ -1,4 +1,3 @@
-
 # OOP
 
 ## Table of Contents
@@ -118,14 +117,19 @@ For example:
 
 ### 3. Basic Smoke Test
 
-1. Login as **admin**
-2. Open **Employee Management**
-3. Record **Attendance**
-4. Submit a **Leave Request**
-5. Generate **Payroll**
-6. Generate **Payroll Report**
+```sh
+# DB connectivity
+mvn -Dtest=DatabaseConnectivitySmokeTest test
 
-If these steps work without errors, the system passes smoke testing.
+# Basic Employee Smoke Test
+mvn -Dtest=EmployeeSmokeTest test
+
+# App Start-up
+mvn -Dtest=ApplicationStartupSmokeTest test
+
+```
+
+If these steps work without errors, the system passes smoke testing. Do not run yet the `GeneralSmokeTest`, it is for our TODOs.
 
 ---
 
@@ -143,12 +147,9 @@ The system aims to:
 
 # Core Branch
 
-Branch:
+- [ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Implementation from MS 1
 
-[ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Implementation from MS 1
-
-[ms2-draft](https://github.com/imperionite/oop/tree/ms1-draft) – Major coding sprint for MS 2 (wihout cleanup)
-
+- [ms2-draft](https://github.com/imperionite/oop/tree/ms1-draft) – Major coding sprint for MS 2 (wihout cleanup)
 
 This branch establishes the foundation of the system including:
 
@@ -363,13 +364,13 @@ Roles supported:
 - IT
 - EMPLOYEE
 
-| Role | Manage Employees | View Employees | Payroll Reports | Attendance | Leave |
-|-----|-----|-----|-----|-----|-----|
-| ADMIN | ✔ | ✔ | ✔ | ✔ | ✔ |
-| HR | ✔ | ✔ | ✖ | ✔ | ✔ |
-| PAYROLL | ✖ | ✔ | ✔ | ✔ | ✖ |
-| IT | ✖ | ✔ | ✖ | ✖ | ✖ |
-| EMPLOYEE | ✖ | Own Only | ✖ | Own Only | ✔ |
+| Role     | Manage Employees | View Employees | Payroll Reports | Attendance | Leave |
+| -------- | ---------------- | -------------- | --------------- | ---------- | ----- |
+| ADMIN    | ✔                | ✔              | ✔               | ✔          | ✔     |
+| HR       | ✔                | ✔              | ✖               | ✔          | ✔     |
+| PAYROLL  | ✖                | ✔              | ✔               | ✔          | ✖     |
+| IT       | ✖                | ✔              | ✖               | ✖          | ✖     |
+| EMPLOYEE | ✖                | Own Only       | ✖               | Own Only   | ✔     |
 
 Access control is enforced through:
 
@@ -622,24 +623,24 @@ src/test/java
 
 Using Maven Wrapper:
 
-```
-
+```sh
+# some of the test are not yet developed, better to run specific test class
 ./mvnw test
 
 ```
 
 Windows:
 
-```
-
+```sh
+# some of the test are not yet developed, better to run specific test class
 .\mvnw.cmd test
 
 ```
 
 Using Maven:
 
-```
-
+```sh
+# some of the test are not yet developed, better to run specific test class
 mvn test
 
 ```
@@ -713,7 +714,3 @@ Password
 (blank)
 
 ```
-
-
-
-
