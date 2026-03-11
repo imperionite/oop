@@ -1,6 +1,7 @@
 *.class
 target/
 *.log
+.vscode/
 
 *.ctxt
 
@@ -69,3 +70,10 @@ buildNumber.properties
 .gitingestignore
 
 *.txt
+
+.repomapignore
+
+.venv
+
+.repo_map_structure.json
+.repo-map-cache.db

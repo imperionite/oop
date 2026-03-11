@@ -1,181 +1,362 @@
+
 # OOP
 
 ## Table of Contents
 
 1. [Project Overview](#project-overview)
-2. [Core Branch](#core-branch)
-3. [Architecture & Design Principles](#architecture--design-principles)
-4. [Implemented Features](#implemented-features)
-   - 4.1 [Authentication Mechanism](#authentication-mechanism)
-   - 4.2 [Seeders (Credential Initialization)](#seeders-credential-initialization)
-   - 4.3 [H2 Database Integration](#h2-database-integration)
-   - 4.4 [Roles Identified](#roles-identified)
-   - 4.5 [Employee Structure & Attributes](#employee-structure--attributes)
-   - 4.6 [CRUD Functionality (CSV-Based)](#crud-functionality-csv-based)
-   - 4.7 [Access Control Model (RBAC)](#access-control-model-rbac)
-   - 4.8 [Salary Calculation & Payslip Viewing](#salary-calculation--payslip-viewing)
-   - 4.9 [Leave Functionality (Planned)](#leave-functionality-planned)
-
-5. [How to Run the Application](#how-to-run-the-application)
-   - 5.1 [Stop Existing H2 Instances (Optional)](#stop-existing-h2-instances-optional)
-   - 5.2 [Using System Maven](#using-system-maven)
-   - 5.3 [Using Maven Wrapper (Recommended)](#using-maven-wrapper-recommended)
-   - 5.4 [Access H2 Web Console (Optional)](#access-h2-web-console-optional)
-   - 5.5 [Login Credentials](#login-credentials)
+2. [Quick Start for Testers](#quick-start-for-testers)
+3. [System Objectives](#system-objectives)
+4. [Core Branch](#core-branch)
+5. [Architecture & Design Principles](#architecture--design-principles)
+6. [Project Structure](#project-structure)
+7. [Technology Stack](#technology-stack)
+8. [Implemented Features](#implemented-features)
+9. [Authentication & Security](#authentication--security)
+10. [Role-Based Access Control (RBAC)](#role-based-access-control-rbac)
+11. [Employee Management](#employee-management)
+12. [Attendance Management](#attendance-management)
+13. [Payroll Computation](#payroll-computation)
+14. [Salary Components & Deductions](#salary-components--deductions)
+15. [Leave Management](#leave-management)
+16. [Business Rules & System Logic](#business-rules--system-logic)
+17. [Database Design](#database-design)
+18. [Data Initialization (Seeders)](#data-initialization-seeders)
+19. [Running the Application](#running-the-application)
+20. [Running Tests](#running-tests)
+21. [H2 Database Console](#h2-database-console)
 
 ---
 
-## Project Overview
+# Project Overview
 
-The **oop** is a **Java-based desktop application** designed to manage:
+The **OOP Payroll Management System** is a Java-based desktop application designed to manage human resource operations including:
 
 - Employee records
-- User authentication
+- Attendance tracking
 - Payroll computation
+- Leave management
+- Role-based system access
 
-This project demonstrates strong **Object-Oriented Programming (OOP)** practices including:
+The system demonstrates practical implementation of **Object-Oriented Programming (OOP)** and layered software architecture.
 
-- Service Layer Architecture (separation of concerns)
-- Role-Based Access Control (RBAC)
-- Interface-based programming & contract-driven design
-- Dependency inversion and modularity
-- Clean separation of business logic and domain models
-- Data seeding for rapid initialization
-- Safe parallel team development
+Key design principles applied:
 
----
+- Modular system design
+- Separation of concerns
+- Domain-driven modeling
+- Interface-based programming
+- Maintainable and extensible architecture
 
-## Core Branch
-
-**Branch:**
-[ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Setup
-
-This branch establishes:
-
-- Inheritance
-- Polymorphism
-- Encapsulation
-- Abstraction
-
-### Key Components
-
-- Employee class hierarchy
-- Service interfaces and implementations
-- DAO (Data Access Layer)
-- UI scaffolding for authentication and employee management
+The system uses an **embedded H2 database** and a **Swing-based desktop interface**.
 
 ---
 
-## Architecture & Design Principles
+# Quick Start for Testers
 
-The application follows a layered architecture:
+For reviewers or testers who want to quickly run the system.
 
-1. **Presentation Layer**
-   - Swing UI (`LoginFrame`, `MainFrame`, `EmployeeDetailFrame`)
+### 1. Run the Application
 
-2. **Service Layer**
-   - Business logic
-   - Payroll computation
-   - Attendance handling
+Using Maven Wrapper (recommended):
 
-3. **Data Access Layer (DAO)**
-   - H2-based user authentication
-   - CSV-based employee persistence
+Windows
 
-4. **Domain Layer**
-   - Employee hierarchy
-   - Role determination logic
-
-This ensures loose coupling, modularity, and maintainability.
-
----
-
-## Implemented Features
-
----
-
-### Authentication Mechanism
-
-- Username/password authentication
-- Backed by `users` table in H2
-- Passwords hashed using **SHA-256**
-- No plaintext password storage
-
-**Authentication Flow:**
-
-1. User logs in via `LoginFrame`
-2. `H2UserDao.authenticate()` hashes and verifies password
-3. On success → `MainFrame(role, employeeId)` loads
-
----
-
-### Seeders (Credential Initialization)
-
-Method:
-
-```java
-H2UserDao.initializeCredentialsFromCSV();
 ```
 
-**Seeder Behavior:**
+.\mvnw.cmd clean compile exec:java
 
-- Clears existing users
-- Creates default admin:
+```
 
-  ```
-  admin / admin123
-  ```
+Linux / Mac
 
-- Reads `employees.csv`
-- Creates employee accounts:
+```
 
-  ```
-  username: user-{employeeNumber}
-  password: password123
-  role: derived from Employee.determineRole()
-  ```
+./mvnw clean compile exec:java
 
-Ensures immediate system usability after startup.
+```
 
 ---
 
-### H2 Database Integration
+### 2. Login Credentials
 
-- Embedded **in-memory H2 database**
-- Schema auto-loaded from:
+Administrator account:
 
-  ```
-  resources/db/schema.sql
-  ```
+```
 
-- Web console starts automatically
+username: admin
+password: admin123
 
-#### Console Access
+```
 
-1. Run application
-2. Check console:
+Employee account format:
 
-   ```
-   H2 Console: http://localhost:8082
-   ```
+```
 
-3. Open URL in browser
+username: user-{employeeNumber}
+password: password123
 
-If port 8082 is unavailable, 8083 or 8084 is used.
+```
 
-#### Connection Settings
+Example:
 
-- JDBC URL: `jdbc:h2:mem:payroll`
-- User: `sa`
-- Password: _(blank)_
-- Driver: `org.h2.Driver`
+```
 
-**Note:**
-Database resets on application shutdown.
+username: user-10001
+password: password123
+
+```
 
 ---
 
-### Roles Identified
+### 3. Basic Smoke Test
+
+1. Login as **admin**
+2. Open **Employee Management**
+3. Record **Attendance**
+4. Submit a **Leave Request**
+5. Generate **Payroll**
+6. Generate **Payroll Report**
+
+If these steps work without errors, the system passes smoke testing.
+
+---
+
+# System Objectives
+
+The system aims to:
+
+1. Manage employee information securely.
+2. Track employee attendance records.
+3. Automate payroll computation based on attendance.
+4. Provide role-based access control to different modules.
+5. Demonstrate strong Object-Oriented Programming practices.
+
+---
+
+# Core Branch
+
+Branch:
+
+```
+
+ms1 – Core Architecture & OOP Implementation
+
+```
+
+Repository branch:
+
+```
+
+[https://github.com/imperionite/oop/tree/ms1](https://github.com/imperionite/oop/tree/ms1)
+
+```
+
+This branch establishes the foundation of the system including:
+
+- Employee class hierarchy
+- DAO pattern for persistence
+- Service-layer business logic
+- Authentication infrastructure
+- Swing-based UI framework
+
+Core OOP principles demonstrated:
+
+- Inheritance
+- Encapsulation
+- Abstraction
+- Polymorphism
+
+---
+
+# Architecture & Design Principles
+
+The application follows a **layered architecture**.
+
+## Presentation Layer
+
+Handles user interface and interaction.
+
+Examples:
+
+- `LoginFrame`
+- `MainFrame`
+- `EmployeeDetailFrame`
+- `AttendancePanel`
+
+Responsibilities:
+
+- Rendering the UI
+- Collecting user input
+- Delegating actions to controllers/services
+
+---
+
+## Controller Layer
+
+Acts as a mediator between the UI and services.
+
+Responsibilities:
+
+- Processing UI requests
+- Invoking business logic
+- Returning results to the UI
+
+Examples:
+
+- `EmployeeController`
+- `PayrollController`
+
+---
+
+## Service Layer
+
+Contains core business logic.
+
+Examples:
+
+- `EmployeeService`
+- `PayrollService`
+- `AttendanceService`
+- `LeaveRequestService`
+
+Responsibilities:
+
+- Payroll computation
+- Attendance validation
+- Leave request processing
+- Employee management logic
+
+---
+
+## Data Access Layer (DAO)
+
+Responsible for persistence operations.
+
+Examples:
+
+- `H2EmployeeDao`
+- `H2AttendanceDao`
+- `H2UserDao`
+
+Responsibilities:
+
+- Database queries
+- CRUD operations
+- Entity mapping
+
+---
+
+## Domain Model Layer
+
+Represents core business entities.
+
+Examples:
+
+- `Employee`
+- `Attendance`
+- `Payslip`
+- `LeaveRequest`
+
+---
+
+# Project Structure
+
+Typical directory structure:
+
+```
+
+src
+├── controller
+├── dao
+├── model
+├── service
+├── infrastructure
+├── view
+└── resources
+├── db
+└── config
+
+```
+
+---
+
+# Technology Stack
+
+Programming Language
+
+```
+
+Java (JDK 17+)
+
+```
+
+UI Framework
+
+```
+
+Java Swing
+
+```
+
+Database
+
+```
+
+H2 Embedded Database
+
+```
+
+Build Tool
+
+```
+
+Maven
+
+```
+
+Libraries
+
+- Jackson (JSON parsing)
+- H2 JDBC Driver
+
+---
+
+# Implemented Features
+
+The system supports the following core features.
+
+- Authentication system
+- Role-based access control
+- Employee record management
+- Attendance tracking
+- Payroll computation
+- Leave request management
+- Payroll reporting
+
+---
+
+# Authentication & Security
+
+Users must authenticate before accessing the application.
+
+Authentication flow:
+
+1. User enters username and password.
+2. Password is hashed using **SHA-256**.
+3. Credentials are verified against the `users` table.
+4. User role determines accessible modules.
+
+Security features:
+
+- Passwords are hashed
+- No plaintext password storage
+- Authentication handled through DAO layer
+
+---
+
+# Role-Based Access Control (RBAC)
+
+Roles supported:
 
 - ADMIN
 - HR
@@ -183,240 +364,358 @@ Database resets on application shutdown.
 - IT
 - EMPLOYEE
 
-Roles are dynamically assigned using:
+| Role | Manage Employees | View Employees | Payroll Reports | Attendance | Leave |
+|-----|-----|-----|-----|-----|-----|
+| ADMIN | ✔ | ✔ | ✔ | ✔ | ✔ |
+| HR | ✔ | ✔ | ✖ | ✔ | ✔ |
+| PAYROLL | ✖ | ✔ | ✔ | ✔ | ✖ |
+| IT | ✖ | ✔ | ✖ | ✖ | ✖ |
+| EMPLOYEE | ✖ | Own Only | ✖ | Own Only | ✔ |
 
-```java
-Employee.determineRole();
-```
+Access control is enforced through:
+
+- UI visibility rules
+- Controller-level validation
 
 ---
 
-### Employee Structure & Attributes
+# Employee Management
 
-**Primary Key:**
+Primary identifier:
 
 ```
+
 employee_number
+
 ```
 
-### Personal Information
+Employee data includes:
+
+- Personal information
+- Government identifiers
+- Employment details
+- Compensation details
+
+All monetary values use **BigDecimal** to ensure financial precision.
+
+---
+
+# Attendance Management
+
+Attendance records track employee working hours.
+
+Each record contains:
 
 - Employee Number
-- First Name
-- Last Name
-- Birthday
-- Address
-- Phone Number
+- Date
+- Log-in Time
+- Log-out Time
 
-### Government Identifiers
+Working hours calculation:
 
-- SSS Number
-- PhilHealth Number
-- TIN
-- Pag-IBIG Number
+```
 
-### Employment Information
+Duration = LogOutTime − LogInTime
 
-- Status
-- Position
-- Immediate Supervisor
-
-### Compensation Details
-
-- Basic Salary
-- Rice Subsidy
-- Phone Allowance
-- Clothing Allowance
-- Gross Semi-Monthly
-- Hourly Rate
-
-Monetary values use `BigDecimal` for financial precision.
+```
 
 ---
 
-### CRUD Functionality (CSV-Based)
+# Payroll Computation
 
-CSV acts as a flat-file database.
+Payroll is calculated using:
 
-#### Create
-
-```java
-EmployeeDao.addEmployee();
-```
-
-- Appends employee to CSV
-- Auto-calculates salary fields
-
-#### Read
-
-```java
-EmployeeDao.getAllEmployees();
-```
-
-- Retrieves and populates UI tables
-
-#### Update
-
-```java
-EmployeeDao.updateEmployee();
-```
-
-- Updates by employee number
-- Rewrites full CSV
-
-#### Delete
-
-```java
-EmployeeDao.deleteEmployee();
-```
-
-- Removes employee
-- Rewrites full CSV
-
-**Limitations:**
-
-- No transaction support
-- No concurrency control
-- Designed for academic scope
-
----
-
-### Access Control Model (RBAC)
-
-| Role     | Add | Update | Delete | View All | View Own | Payroll Reports |
-| -------- | --- | ------ | ------ | -------- | -------- | --------------- |
-| ADMIN    | ✔   | ✔      | ✔      | ✔        | ✔        | ✔               |
-| HR       | ✔   | ✔      | ✔      | ✔        | ✔        | ✖               |
-| PAYROLL  | ✖   | ✖      | ✖      | ✔        | ✔        | ✔               |
-| EMPLOYEE | ✖   | ✖      | ✖      | ✖        | ✔        | ✖               |
-
-Enforced at UI level (button visibility & action checks).
-Service-layer enforcement planned.
-
----
-
-### Salary Calculation & Payslip Viewing
-
-**Salary Formula**
-
-```
-Gross Pay = Hourly Rate × Total Hours Worked
-Net Pay = Gross Pay − (SSS + PhilHealth + Pag-IBIG + Withholding Tax)
-```
-
-Handled by:
-
-- `AttendanceService`
 - `PayrollService`
+- `PayrollCalculator`
 
-**Payslip Display**
+Payroll process:
 
-Available in `EmployeeDetailFrame`:
+1. Retrieve attendance records
+2. Compute total hours worked
+3. Calculate gross salary
+4. Apply statutory deductions
+5. Generate final net salary
 
-- Gross Pay
-- Statutory deductions
-- Net Pay
+Basic formula:
 
-Currently text-based (no export/print support).
+```
+
+Gross Pay = Hourly Rate × Total Hours Worked
+
+```
 
 ---
 
-### Leave Functionality (Planned)
+# Salary Components & Deductions
 
-**Status:** Not yet implemented
+Statutory deductions:
 
-#### Intended Workflow
+- SSS
+- PhilHealth
+- Pag-IBIG
+- Withholding Tax
 
-- Employee files leave request
-- Admin/HR approves or rejects
+Configuration file:
 
-#### Proposed Table
+```
 
-```sql
+resources/config/contributions.json
+
+```
+
+---
+
+# Leave Management
+
+Leave requests include:
+
+- Employee Number
+- Start Date
+- End Date
+- Leave Type
+- Status
+
+Statuses:
+
+```
+
+PENDING
+APPROVED
+REJECTED
+
+```
+
+Approval authority:
+
+- HR
+- Admin
+
+---
+
+# Business Rules & System Logic
+
+Employee Rules
+
+- Employee numbers must be unique.
+
+Attendance Rules
+
+- Log-out must be later than log-in.
+- One attendance entry per employee per day.
+
+Leave Rules
+
+- Leave requests cannot overlap existing requests.
+
+Authentication Rules
+
+- Passwords stored only as hashed values.
+
+---
+
+# Database Design
+
+The system uses an **embedded H2 in-memory database**.
+
+Schema file:
+
+```
+
+resources/db/schema.sql
+
+```
+
+Main tables:
+
+```
+
+employees
+attendance
+users
 leave_requests
-- id
-- employee_number
-- start_date
-- end_date
-- type
-- status (APPROVED / REJECTED)
+
+```
+
+The database resets when the application stops.
+
+---
+
+# Data Initialization (Seeders)
+
+Seeder method:
+
+```
+
+H2UserDao.initializeCredentialsFromCSV()
+
+```
+
+Default administrator account:
+
+```
+
+username: admin
+password: admin123
+
+```
+
+Generated employee accounts:
+
+```
+
+username: user-{employeeNumber}
+password: password123
+
+```
+
+Example:
+
+```
+
+user-10001
+
 ```
 
 ---
 
-## How to Run the Application
+# Running the Application
 
----
+## Using Maven Wrapper (Recommended)
 
-### Stop Existing H2 Instances (Optional)
+Windows
 
-**Linux / Mac**
-
-```bash
-killall java
 ```
 
-**Windows (PowerShell)**
+.\mvnw.cmd clean compile exec:java
 
-```powershell
-taskkill /F /IM java.exe
 ```
 
----
+Linux / Mac
 
-### Using System Maven
-
-```bash
-mvn clean install compile exec:java
 ```
 
-Requires globally installed Maven.
+./mvnw clean compile exec:java
 
----
-
-### Using Maven Wrapper (Recommended)
-
-**Windows**
-
-```cmd
-.\mvnw.cmd clean install compile exec:java
-```
-
-**Linux / Mac**
-
-```bash
-./mvnw clean install compile exec:java
-```
-
-If needed:
-
-```bash
-chmod +x mvnw
 ```
 
 ---
 
-### Access H2 Web Console (Optional)
+## Using System Maven
 
-- URL printed in terminal
-- JDBC URL: `jdbc:h2:mem:payroll`
-- User: `sa`
-- Password: _(blank)_
+```
 
-All changes are lost on restart.
+mvn clean compile exec:java
+
+```
 
 ---
 
-### Login Credentials
+# Running Tests
 
-**Default Admin**
-
-```
-admin / admin123
-```
-
-**Employee Accounts**
+Tests are located in:
 
 ```
-user-{employeeNumber} / password123
+
+src/test/java
+
 ```
+
+## Run All Tests
+
+Using Maven Wrapper:
+
+```
+
+./mvnw test
+
+```
+
+Windows:
+
+```
+
+.\mvnw.cmd test
+
+```
+
+Using Maven:
+
+```
+
+mvn test
+
+```
+
+---
+
+## Run a Specific Test Class
+
+Example:
+
+```
+
+mvn -Dtest=PayrollServiceTest test
+
+```
+
+---
+
+## Run a Single Test Method
+
+Example:
+
+```
+
+mvn -Dtest=PayrollServiceTest#calculateNetSalary test
+
+```
+
+Test results are generated in:
+
+```
+
+target/surefire-reports
+
+```
+
+---
+
+# H2 Database Console
+
+Access URL:
+
+```
+
+[http://localhost:8082](http://localhost:8082)
+
+```
+
+Connection settings:
+
+JDBC URL
+
+```
+
+jdbc:h2:mem:payroll
+
+```
+
+User
+
+```
+
+sa
+
+```
+
+Password
+
+```
+
+(blank)
+
+```
+
+
+
+
