@@ -29,7 +29,7 @@
 
 # Project Overview
 
-The **OOP Payroll Management System** is a Java-based desktop application designed to manage human resource operations including:
+The **oop** is a Java-based desktop application designed to manage human resource operations including:
 
 - Employee records
 - Attendance tracking
@@ -63,7 +63,7 @@ Windows
 
 ```
 
-.\mvnw.cmd clean compile exec:java
+.\mvnw.cmd clean install compile exec:java -DskipTests
 
 ```
 
@@ -71,7 +71,7 @@ Linux / Mac
 
 ```
 
-./mvnw clean compile exec:java
+./mvnw clean compile exec:java -DskipTests
 
 ```
 
@@ -106,6 +106,14 @@ password: password123
 
 ```
 
+Please check the employee records (e.g., employees.csv) to find the appropriate employee numbers for users to log in per role.
+
+For example:
+
+- HR users: test user-10006 through user-10009.
+- IT users: test user-10005.
+- Payroll users: might be user-10011
+
 ---
 
 ### 3. Basic Smoke Test
@@ -137,19 +145,10 @@ The system aims to:
 
 Branch:
 
-```
+[ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Implementation from MS 1
 
-ms1 – Core Architecture & OOP Implementation
+[ms2-draft](https://github.com/imperionite/oop/tree/ms1-draft) – Major coding sprint for MS 2 (wihout cleanup)
 
-```
-
-Repository branch:
-
-```
-
-[https://github.com/imperionite/oop/tree/ms1](https://github.com/imperionite/oop/tree/ms1)
-
-```
 
 This branch establishes the foundation of the system including:
 
@@ -586,15 +585,14 @@ Windows
 
 ```
 
-.\mvnw.cmd clean compile exec:java
-
+.\mvnw.cmd clean install compile exec:java -DskipTests
 ```
 
 Linux / Mac
 
 ```
 
-./mvnw clean compile exec:java
+./mvnw clean compile exec:java -DskipTests
 
 ```
 
@@ -604,7 +602,7 @@ Linux / Mac
 
 ```
 
-mvn clean compile exec:java
+mvn clean compile exec:java -DskipTests
 
 ```
 
@@ -654,7 +652,7 @@ Example:
 
 ```
 
-mvn -Dtest=PayrollServiceTest test
+mvn -Dtest=DatabaseConnectivitySmokeTest test
 
 ```
 
@@ -666,7 +664,7 @@ Example:
 
 ```
 
-mvn -Dtest=PayrollServiceTest#calculateNetSalary test
+mvn -Dtest=DatabaseConnectivitySmokeTest test
 
 ```
 
