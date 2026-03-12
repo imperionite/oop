@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.motorph.oop.dao.H2UserDao;
 import com.motorph.oop.dao.H2EmployeeDao;
 import com.motorph.oop.model.Employee;
+import com.motorph.oop.model.Role;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -61,17 +62,38 @@ class GeneralSmokeTest {
     // Member 3: Test finding employee by ID
     @Test
     void testFindEmployeeById() {
-        // TODO: Create Employee with ID
-        // TODO: Mock employeeDao.findById()
-        // TODO: Call method and assert ID matches
+    // Create a sample Employee with specific ID
+    Employee employee = new Employee();
+    employee.setEmployeeNumber("10001");
+    employee.setFirstName("Alecz");
+    employee.setLastName("Tulod");
+    employee.setPosition("Developer");
+    
+    // Mock the employeeDao.findById() method
+    when(employeeDao.findById("10001")).thenReturn(employee);
+    
+    // Call the method being tested
+    Employee result = employeeDao.findById("10001");
+    
+    // Assert results
+    assertNotNull(result, "Employee should be found");
+    assertEquals("10001", result.getEmployeeNumber(), "Employee ID should match");
+    assertEquals("Alecz", result.getFirstName(), "First name should match");
+    assertEquals("Tulod", result.getLastName(), "Last name should match");
     }
 
     // Member 3: Test employee role determination
     @Test
     void testDetermineRole() {
-        // TODO: Create Employee with position
-        // TODO: Call getRole() or determineRole()
-        // TODO: Assert correct role string
+    // Test HR role determination
+    Employee hrEmployee = new Employee();
+    hrEmployee.setPosition("HR Manager");
+    assertEquals(Role.HR, hrEmployee.determineRole());
+    
+    // Test regular employee role determination
+    Employee regularEmployee = new Employee();
+    regularEmployee.setPosition("Developer");
+    assertEquals(Role.EMPLOYEE, regularEmployee.determineRole());
     }
 
     // Bonus: Employee benefits or salary calculation
@@ -86,9 +108,15 @@ class GeneralSmokeTest {
     // Bonus: Employee default status
     @Test
     void testDefaultEmployeeStatus() {
-        // TODO: Create new Employee
-        // TODO: Call getStatus()
-        // TODO: Assert "Probationary"
+    // Create a new Employee without setting status
+    Employee employee = new Employee();
+    
+    // Call getStatus() method
+    String status = employee.getStatus();
+    
+    // Assert default status
+    assertEquals("Probationary", status, "New employee should have 'Probationary' status by default");
+    assertNotNull(status, "Employee status should not be null");
     }
 
     // Bonus: Employee basic salary assignment
