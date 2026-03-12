@@ -15,6 +15,7 @@ import com.motorph.oop.model.Employee;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,17 +46,42 @@ class GeneralSmokeTest {
     // Member 2: Test retrieving all employees
     @Test
     void testGetAllEmployees() {
-        // TODO: Create a sample Employee
-        // TODO: Mock employeeDao.getAllEmployees()
-        // TODO: Call method and assert list size and not null
+        // Create sample employees
+        Employee emp1 = new Employee();
+        emp1.setEmployeeNumber("10001");
+        
+        Employee emp2 = new Employee();
+        emp2.setEmployeeNumber("10002");
+        
+        List<Employee> mockEmployees = Arrays.asList(emp1, emp2);
+        
+        // Mock employeeDao.getAllEmployees()
+        when(employeeDao.getAllEmployees()).thenReturn(mockEmployees);
+        
+        // Call method
+        List<Employee> result = employeeDao.getAllEmployees();
+        
+        // Assert list size and not null
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        verify(employeeDao).getAllEmployees();
     }
 
     // Member 2: Test adding a new employee
     @Test
     void testAddEmployee() {
-        // TODO: Create Employee object
-        // TODO: Mock employeeDao.addEmployee()
-        // TODO: Call method and verify interaction
+        // Create Employee object
+        Employee newEmployee = new Employee();
+        newEmployee.setEmployeeNumber("10035");
+        
+        // Mock employeeDao.addEmployee()
+        doNothing().when(employeeDao).addEmployee(any(Employee.class));
+        
+        // Call method
+        employeeDao.addEmployee(newEmployee);
+        
+        // Verify interaction
+        verify(employeeDao).addEmployee(newEmployee);
     }
 
     // Member 3: Test finding employee by ID
@@ -77,10 +103,20 @@ class GeneralSmokeTest {
     // Bonus: Employee benefits or salary calculation
     @Test
     void testEmployeeTotalBenefits() {
-        // TODO: Create Employee
-        // TODO: Set rice, phone, clothing allowance
-        // TODO: Call getTotalBenefits()
-        // TODO: Assert sum is correct
+        // Create Employee
+        Employee employee = new Employee();
+        
+        // Set rice, phone, clothing allowance
+        employee.setRiceSubsidy(new BigDecimal("1500"));
+        employee.setPhoneAllowance(new BigDecimal("2000"));
+        employee.setClothingAllowance(new BigDecimal("1000"));
+        
+        // Call getTotalBenefits()
+        BigDecimal result = employee.getTotalBenefits();
+        
+        // Assert sum is correct (1500 + 2000 + 1000 = 4500)
+        assertNotNull(result);
+        assertEquals(new BigDecimal("4500"), result);
     }
 
     // Bonus: Employee default status
