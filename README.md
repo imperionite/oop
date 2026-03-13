@@ -127,9 +127,10 @@ mvn -Dtest=EmployeeSmokeTest test
 # App Start-up
 mvn -Dtest=ApplicationStartupSmokeTest test
 
-```
+# Generic auto-smoke test
+mvn -Dtest=GeneralSmokeTest test
 
-If these steps work without errors, the system passes smoke testing. Do not run yet the `GeneralSmokeTest`, it is for our TODOs.
+```
 
 ---
 
@@ -624,7 +625,7 @@ src/test/java
 Using Maven Wrapper:
 
 ```sh
-# some of the test are not yet developed, better to run specific test class
+
 ./mvnw test
 
 ```
@@ -632,7 +633,7 @@ Using Maven Wrapper:
 Windows:
 
 ```sh
-# some of the test are not yet developed, better to run specific test class
+
 .\mvnw.cmd test
 
 ```
@@ -640,7 +641,7 @@ Windows:
 Using Maven:
 
 ```sh
-# some of the test are not yet developed, better to run specific test class
+
 mvn test
 
 ```
