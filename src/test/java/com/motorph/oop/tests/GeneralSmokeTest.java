@@ -1,8 +1,10 @@
 package com.motorph.oop.tests;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import org.h2.engine.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -31,17 +33,33 @@ class GeneralSmokeTest {
     // Member 1: Test user login success
     @Test
     void testUserLogin() {
-        // TODO: Implement mock for userDao.authenticate()
-        // TODO: Call method
-        // TODO: Assert role
+
+        // Mock userDao.authenticate()
+        when(userDao.authenticate("admin", "password")).thenReturn("Admin");
+
+        // Call method
+        String result = userDao.authenticate("admin", "password");
+
+        // Assert role and not null
+        assertNotNull(result);
+        assertEquals("Admin", result);
+        verify(userDao).authenticate("admin", "password");
+        
     }
 
     // Member 1: Test user login failure
     @Test
     void testUserLoginInvalid() {
-        // TODO: Implement mock for userDao.authenticate() with invalid credentials
-        // TODO: Call method
-        // TODO: Assert null
+        
+        // Mock userDao.authenticate() with invalid credentials
+        when(userDao.authenticate("invalid", "wrong")).thenReturn(null);
+
+        // Call method
+        String result = userDao.authenticate("invalid", "wrong");
+
+        // Assert null
+        assertNull(result);
+        verify(userDao).authenticate("invalid", "wrong");
     }
 
     // Member 2: Test retrieving all employees
@@ -158,8 +176,14 @@ class GeneralSmokeTest {
     // Bonus: Employee basic salary assignment
     @Test
     void testBasicSalaryAssignment() {
-        // TODO: Create Employee
-        // TODO: Set basic salary
-        // TODO: Assert salary matches
+
+        // Create Employee
+        Employee employee = new Employee();
+
+        // Set basic salary
+        employee.setBasicSalary(new BigDecimal("50000"));
+
+        // Assert salary matches
+        assertEquals(new BigDecimal("50000"), employee.getBasicSalary());
     }
 }
