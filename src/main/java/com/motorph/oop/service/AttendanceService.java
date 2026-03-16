@@ -74,4 +74,9 @@ public class AttendanceService {
 
         return "Complete";
     }
+
+    public void deleteAttendanceByEmployee(String employeeNumber) {
+
+        attendanceDao.deleteAttendanceByEmployee(employeeNumber);
+    }
 }

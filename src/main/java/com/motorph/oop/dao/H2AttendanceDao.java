@@ -171,4 +171,20 @@ public class H2AttendanceDao implements AttendanceDaoInterface {
 
         return null;
     }
+
+    @Override
+    public void deleteAttendanceByEmployee(String employeeNumber) {
+
+        String sql = "DELETE FROM attendance WHERE employee_number = ?";
+
+        try (Connection conn = H2DatabaseManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, employeeNumber);
+            pstmt.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to delete attendance for employee: " + employeeNumber, e);
+        }
+    }
 }

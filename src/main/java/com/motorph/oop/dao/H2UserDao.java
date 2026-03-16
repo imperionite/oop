@@ -125,6 +125,24 @@ public class H2UserDao {
         }
     }
 
+    public boolean userExists(String username) {
+
+        String sql = "SELECT 1 FROM users WHERE username = ?";
+
+        try (Connection conn = H2DatabaseManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, username);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to check user existence: " + username, e);
+        }
+    }
+
     // Fixed CSV parser (handles commas in addresses)
     private String[] parseCSVLine(String line) {
         List<String> fields = new ArrayList<>();

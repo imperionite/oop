@@ -10,10 +10,12 @@ public class EmployeeService {
 
     private final EmployeeDaoInterface employeeDao;
     private final UserService userService;
+     private final AttendanceService attendanceService;
 
     public EmployeeService() {
         this.employeeDao = new H2EmployeeDao();
         this.userService = new UserService();
+        this.attendanceService = new AttendanceService();
     }
 
     public List<Employee> getAllEmployees() {
@@ -37,12 +39,29 @@ public class EmployeeService {
         employeeDao.updateEmployee(employee);
     }
 
+    // public void deleteEmployee(String employeeNumber) {
+
+    //     userService.deleteUserByEmployeeNumber(employeeNumber);
+
+
+    //     employeeDao.deleteEmployee(employeeNumber);
+    // }
+
     public void deleteEmployee(String employeeNumber) {
 
-        // Remove user login first
+    try {
+
+        // 1 remove login
         userService.deleteUserByEmployeeNumber(employeeNumber);
 
-        // Then remove employee record
+        // 2 remove attendance
+        attendanceService.deleteAttendanceByEmployee(employeeNumber);
+
+        // 3 remove employee
         employeeDao.deleteEmployee(employeeNumber);
+
+    } catch (Exception e) {
+        throw new RuntimeException("Failed to fully delete employee: " + employeeNumber, e);
     }
+}
 }

@@ -247,7 +247,7 @@ public class MainFrame extends JFrame {
         btnUpdate = new JButton("Update Record");
         btnDelete = new JButton("Delete Record");
 
-        JButton btnPayrollView = new JButton("👥 View Payroll");
+        JButton btnPayrollView = new JButton("View Payroll");
         styleButton(btnPayrollView, new Color(155, 89, 182));
         btnPayrollView.addActionListener(e -> new PayrollEmployeeViewFrame(userRole, loggedInId).setVisible(true));
         actionPanel.add(btnPayrollView);
@@ -284,10 +284,10 @@ public class MainFrame extends JFrame {
 
     private String getProfileButtonText() {
         return switch (userRole.toUpperCase()) {
-            case "EMPLOYEE", "IT" -> "👤 My Profile";
+            case "EMPLOYEE", "IT" -> "My Profile";
             // case "PAYROLL" -> "💰 View Payroll Profiles";
-            case "HR", "ADMIN" -> "👥 Employee Profiles";
-            default -> "👤 Profile";
+            case "HR", "ADMIN" -> "Profiles";
+            default -> "Profile";
         };
     }
 
