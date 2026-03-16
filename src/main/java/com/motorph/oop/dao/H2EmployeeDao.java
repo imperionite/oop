@@ -136,6 +136,7 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
             throw new RuntimeException("Failed to delete employee: " + e.getMessage(), e);
         }
     }
+    
 
     @Override
     public Employee findById(String id) {

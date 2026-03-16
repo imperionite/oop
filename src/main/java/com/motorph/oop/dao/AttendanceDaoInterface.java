@@ -17,4 +17,6 @@ public interface AttendanceDaoInterface {
     void saveAttendance(Attendance attendance);
 
     void updateAttendance(Attendance attendance);
+
+    void deleteAttendanceByEmployee(String employeeNumber);
 }

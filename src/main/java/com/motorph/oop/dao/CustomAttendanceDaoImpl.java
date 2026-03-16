@@ -112,6 +112,25 @@ public class CustomAttendanceDaoImpl implements AttendanceDaoInterface {
         }
     }
 
+    @Override
+    public void deleteAttendanceByEmployee(String employeeNumber) {
+
+        String sql = "DELETE FROM attendance WHERE employee_number = ?";
+
+        try (Connection conn = H2DatabaseManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, employeeNumber);
+
+            int rows = pstmt.executeUpdate();
+
+            System.out.println("Deleted attendance records: " + rows);
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error deleting attendance for employee: " + employeeNumber, e);
+        }
+    }
+
     private Attendance mapResultSetToAttendance(ResultSet rs) throws SQLException {
         Attendance a = new Attendance(
                 rs.getString("employee_number"),
@@ -120,4 +139,5 @@ public class CustomAttendanceDaoImpl implements AttendanceDaoInterface {
                 rs.getObject("log_out", LocalTime.class));
         return a;
     }
+
 }

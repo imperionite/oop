@@ -19,7 +19,7 @@ public class EmployeeFormDialog extends JDialog {
 
     private static final String[] ADD_PLACEHOLDERS = {
             "10040", "Cruz", "Juan", "1965-02-14", "",
-            "", "", "136451303068", "", "113017988667",
+            "", "", "", "", "",
             "Probationary", "", "", "85000.00", "500", "500", "500", "Auto-calc", "Auto-calc"
     };
 
