@@ -74,8 +74,8 @@ password: admin123
 OR
 
 ```sh
-# employee with employee number 10033
-username: user-10033
+# employee with employee number 10006
+username: user-10006
 password: password123
 ```
 
@@ -673,11 +673,8 @@ Verify that an employee can submit a leave request and that it is stored with st
 **Test Procedure:**
 
 1. Launch the application.
-
 2. Log in using employee credentials (e.g., `user-10034`).
-
 3. Click **Leave Request** button.
-
 4. Enter the following details:
 
    | Field      | Value        |
@@ -687,22 +684,18 @@ Verify that an employee can submit a leave request and that it is stored with st
    | Reason     | `Vacation`   |
 
 5. Click **Submit Request**.
-
 6. Navigate to **My Leave History** in the menu.
-
 7. Verify the submitted leave request appears in the list.  
    _If not visible, click the **🔄 Refresh** button._
 
 8. Confirm the request **Status** displays as **PENDING**.
-
 9. Open the **H2 Database Console**.
-
 10. Execute this query (replace `EMPLOYEE_NUMBER_USED` with actual employee number):
 
-    ```sql
-    SELECT * FROM leave_requests
-    WHERE employee_number = 'EMPLOYEE_NUMBER_USED';
-    ```
+```sql
+SELECT * FROM leave_requests
+WHERE employee_number = 'EMPLOYEE_NUMBER_USED';
+```
 
 **Expected Results:**
 
@@ -719,3 +712,47 @@ Verify that an employee can submit a leave request and that it is stored with st
 Leave request is successfully stored and visible in **both** the application GUI and `leave_requests` table.
 
 ---
+
+## Test Case 9 – Approve or Reject Leave Request (HR)
+
+Objective:
+Verify that an HR user can approve or reject submitted leave requests and that the database updates accordingly.
+
+Preconditions:
+
+- A leave request must exist in the system with status PENDING.
+- Tester must log in as HR user (e.g. user-10006-user-10009)
+- Must perform the Test Case # 8 without re-running the app and with at least one pending leave request from an employee. Logout from that session and login with HR or Admin. This app uses In-Memory DB that is not presistence if user shutdow the running app.
+
+Test Procedure:
+
+1. Launch the application.
+2. Log in using an Admin or HR account.
+3. Navigate to the Leave Request Management module named **Manage Leaves** in the menu. Click the button.
+4. Locate a leave request with status PENDING. Click the entry.
+5. Select the request.
+6. Click Approve or Reject
+7. Confirm the action if prompted.
+8. Verify that the request status changes to APPROVED.
+9. Repeat the process with another request but select Reject instead (if there is another entry).
+10. Verify that the status changes to REJECTED.
+11. Open the H2 Database Console.
+12. Execute:
+
+```sql
+SELECT * FROM leave_requests
+WHERE status = 'APPROVED'
+OR status = 'REJECTED';
+```
+
+13. Login the user that use in Test Case # and nviagate to the **My Leave History** and confirm if the leave was approved or reejected.
+
+Expected Results:
+
+- Approved requests should display status APPROVED.
+- Rejected requests should display status REJECTED.
+- The reviewed_by and reviewed_date fields should be populated.
+
+Pass Criteria:
+
+- Leave request status updates correctly in both GUI and database.

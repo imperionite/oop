@@ -81,12 +81,12 @@ public class LeaveApprovalPanel extends JPanel {
         buttonPanel.setBackground(Color.WHITE);
 
         if ("HR".equalsIgnoreCase(userRole)) {
-            JButton approveButton = new JButton("✅ Approve Selected");
+            JButton approveButton = new JButton("✅ Approve");
             styleButton(approveButton, new Color(46, 204, 113));
             approveButton.addActionListener(e -> approveSelected());
             buttonPanel.add(approveButton);
 
-            JButton rejectButton = new JButton("❌ Reject Selected");
+            JButton rejectButton = new JButton("❌ Reject");
             styleButton(rejectButton, new Color(231, 76, 60));
             rejectButton.addActionListener(e -> rejectSelected());
             buttonPanel.add(rejectButton);

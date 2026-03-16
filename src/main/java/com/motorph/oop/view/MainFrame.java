@@ -258,7 +258,7 @@ public class MainFrame extends JFrame {
         String viewText = getProfileButtonText();
         btnView = new JButton(viewText);
 
-        btnManageLeaves = new JButton("Manage Leave Requests");
+        btnManageLeaves = new JButton("Manage Leaves");
         btnSubmitLeave = new JButton("Leave Request");
 
         styleButton(btnNew, new Color(39, 174, 96));
