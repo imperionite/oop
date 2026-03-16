@@ -69,14 +69,17 @@ Verify that valid user credentials allow access to the system dashboard.
 # admin
 username: admin
 password: admin123
+```
 
 OR
 
+```sh
 # employee with employee number 10033
 username: user-10033
 password: password123
-
 ```
+
+**NOTE**: All users/employees in the system **(both seeded and newly created)** have a default password of `password123`.
 
 3. Click the **Login** button.
 4. Wait for the authentication process to complete.
@@ -155,9 +158,10 @@ username: admin
 password: admin123
 ```
 
-or
+or HR user
 
-```
+```sh
+# HR employees with HR role are: user-10006 to user-10009
 username: user-10006
 password: password123
 ```
@@ -169,8 +173,7 @@ password: password123
 #### Step 1 — Navigate to Employee Management
 
 1. Log in to the system.
-2. Open the **Employee Management** module.
-3. Locate the **Add Employee** or **New Employee** button.
+2. Locate the **Add Employee** button.
 
 ---
 
@@ -272,7 +275,7 @@ Employee Number
 
 ```sh
 # Must be unique in the database if entering a different value.
-10150 
+10150
 ```
 
 Last Name
@@ -295,16 +298,16 @@ Birthday
 
 Phone
 
-```sh 
+```sh
 # Must be unique in the database if entering a different value.
-918-555-122 
+918-555-122
 ```
 
 SSS
 
-``` sh
+```sh
 # Must be unique in the database if entering a different value.
-52-0109570-1 
+52-0109570-1
 ```
 
 PhilHealth
@@ -346,6 +349,8 @@ Expected Result
 
 - Employee is added successfully.
 - The employee appears in the **employee list table**.
+
+**Note**: Newly created employees are associated with a user account using the entered employee number. To authenticate, use the username `user-{employee_number}` and the default password `password123`.
 
 ---
 
@@ -417,7 +422,7 @@ Preconditions
 
 #### Step 1 — Select an Employee
 
-1. Select an employee record from the table by clicking an employee.
+1. Select an employee record from the table by clicking any employee.
 2. Click **Update Record**.
 
 ---
@@ -470,7 +475,7 @@ Example:
 Phone
 
 ```
-917-888-222
+917-114-292
 ```
 
 Position
@@ -498,7 +503,8 @@ Expected Result
 
 Open H2 console and run:
 
-```
+```sh
+# replace the correct value of employee number updated
 SELECT phone_number, position
 FROM employees
 WHERE employee_number = '10150';
@@ -543,10 +549,10 @@ Example employee
 
 #### Step 1 — Delete Employee
 
-1. Locate the employee record created in Test Case 4.
+1. Locate the employee record created in Test Case 4 or choose any employee that you want to delete.
 2. Select the employee by clicking the employee in the table.
-4. Click **Delete Record**.
-5. Confirm the deletion if prompted.
+3. Click **Delete Record**.
+4. Confirm the deletion if prompted.
 
 Expected Result
 
@@ -559,10 +565,10 @@ Expected Result
 Open the H2 console and run:
 
 ```sh
-# if deleted employee exist
+# verify if deleted employee exist
 SELECT * FROM employees WHERE employee_number = '10150';
 
-# if deleted employee associated with user exist
+# verify if deleted employee associated with user exist
 SELECT * FROM users WHERE username = 'user-10150';
 ```
 
@@ -578,7 +584,8 @@ If the system created a user account:
 
 Example login
 
-```
+```sh
+# replace the correct user credential to the user/employee that you have deleted
 username: user-10150
 password: password123
 ```
