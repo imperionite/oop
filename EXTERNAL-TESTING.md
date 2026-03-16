@@ -10,9 +10,9 @@ Verify that the Java application launches successfully and displays the main log
 
 **Preconditions**
 
-* Java JDK 17 or later is installed.
-* Maven or Maven Wrapper is available.
-* The tester has cloned or fork the project.
+- Java JDK 17 or later is installed.
+- Maven or Maven Wrapper is available.
+- The tester has cloned or fork the project.
 
 **Test Steps**
 
@@ -37,13 +37,13 @@ Linux / Mac
 
 **Expected Result**
 
-* The application starts successfully.
-* A graphical **Login Window** appears.
-* No runtime exceptions or crash messages appear in the console.
+- The application starts successfully.
+- A graphical **Login Window** appears.
+- No runtime exceptions or crash messages appear in the console.
 
 **Pass Criteria**
 
-* The login interface loads and the system is responsive.
+- The login interface loads and the system is responsive.
 
 ---
 
@@ -57,8 +57,8 @@ Verify that valid user credentials allow access to the system dashboard.
 
 **Preconditions**
 
-* The application is already running.
-* The login window is visible.
+- The application is already running.
+- The login window is visible.
 
 **Test Steps**
 
@@ -83,13 +83,13 @@ password: password123
 
 **Expected Result**
 
-* The system authenticates the credentials.
-* The **Main Dashboard / MainFrame** opens.
-* The user gains access to system modules according to the **ADMIN role**.
+- The system authenticates the credentials.
+- The **Main Dashboard / MainFrame** opens.
+- The user gains access to system modules according to the **ADMIN role**.
 
 **Pass Criteria**
 
-* Login succeeds and the main system interface loads.
+- Login succeeds and the main system interface loads.
 
 ---
 
@@ -103,8 +103,8 @@ Verify that the system properly rejects incorrect login credentials.
 
 **Preconditions**
 
-* The application is running.
-* The login screen is visible.
+- The application is running.
+- The login screen is visible.
 
 **Test Steps**
 
@@ -124,14 +124,481 @@ password: wrongPassword
 
 **Expected Result**
 
-* The system rejects the login attempt.
-* An **error message or alert dialog** appears indicating invalid credentials.
-* The login screen remains visible.
-* The user is **not granted access to the main system**.
+- The system rejects the login attempt.
+- An **error message or alert dialog** appears indicating invalid credentials.
+- The login screen remains visible.
+- The user is **not granted access to the main system**.
 
 **Pass Criteria**
 
-* Access is denied and the system remains stable.
+- Access is denied and the system remains stable.
 
 ---
 
+## Test Case 4 — Add New Employee (Employee CRUD)
+
+Feature / Area Tested
+Employee Creation
+
+Objective
+Verify that HR/Admin users can create a new employee record, that validation rules are enforced, and that the employee is saved in the H2 database.
+
+Preconditions
+
+- The application is running.
+- The tester is logged in using **Admin or HR credentials**.
+
+Example accounts:
+
+```
+username: admin
+password: admin123
+```
+
+or
+
+```
+username: user-10006
+password: password123
+```
+
+---
+
+### Test Steps
+
+#### Step 1 — Navigate to Employee Management
+
+1. Log in to the system.
+2. Open the **Employee Management** module.
+3. Locate the **Add Employee** or **New Employee** button.
+
+---
+
+#### Step 2 — Attempt Invalid Input (Validation Test)
+
+Enter intentionally incorrect values to verify validation rules.
+
+Example invalid inputs:
+
+Employee Number
+
+```
+123
+```
+
+Expected rule:
+
+- Must be **5 digits (10001 format)**
+
+Names
+
+```
+Last Name: Smith123
+First Name: John
+```
+
+Expected rule:
+
+- Names must contain **letters only**
+
+Phone
+
+```
+123456
+```
+
+Expected rule:
+
+- Format similar to:
+
+```
+918-621-603
+```
+
+SSS Number
+
+```
+123456
+```
+
+Expected rule:
+
+```
+52-0109570-6
+```
+
+TIN Number
+
+```
+123
+```
+
+Expected rule:
+
+```
+876-809-437-000
+```
+
+Status
+
+```
+Contract
+```
+
+Expected rule:
+
+```
+Probationary or Regular only
+```
+
+4. Click **Save**.
+
+Expected Result
+
+- The system should **prevent saving**.
+- Validation error messages should appear beside the fields.
+
+---
+
+#### Step 3 — Enter Valid Data
+
+Correct the values using valid formats.
+
+**Note**: Employee number, phone number, and government IDs (SSS, PhilHealth, Pag-IBIG, TIN) must be unique in the database. Use unique values (not the provided examples) or check the [employees CSV file](https://github.com/imperionite/oop/blob/main/src/main/resources/employees.csv) for details.
+
+Example valid values:
+
+Employee Number
+
+```sh
+# Must be unique in the database if entering a different value.
+10150 
+```
+
+Last Name
+
+```
+Rivera
+```
+
+First Name
+
+```
+Carlos
+```
+
+Birthday
+
+```
+1995-05-10
+```
+
+Phone
+
+```sh 
+# Must be unique in the database if entering a different value.
+918-555-122 
+```
+
+SSS
+
+``` sh
+# Must be unique in the database if entering a different value.
+52-0109570-1 
+```
+
+PhilHealth
+
+```sh
+# Must be unique in the database if entering a different value.
+123456789010
+```
+
+TIN
+
+```sh
+# Must be unique in the database if entering a different value.
+876-809-433-000
+```
+
+Pag-IBIG
+
+```sh
+# Must be unique in the database if entering a different value.
+123456789013
+```
+
+Status
+
+```
+Regular
+```
+
+Position
+
+```
+HR Assistant
+```
+
+5. Click **Save**.
+
+Expected Result
+
+- Employee is added successfully.
+- The employee appears in the **employee list table**.
+
+---
+
+#### Step 4 — Verify Database Persistence
+
+1. Open the **H2 Database Console**.
+
+URL
+
+```
+http://localhost:8082
+```
+
+Connection settings
+
+```
+JDBC URL: jdbc:h2:mem:payroll
+User: sa
+Password: (blank)
+```
+
+2. Run the query:
+
+```sh
+# check new employee
+SELECT * FROM employees WHERE employee_number = '10150';
+
+# check associated user
+SELECT * FROM users WHERE username = 'user-10150' AND role = 'Employee';
+```
+
+Expected Result
+
+- The new employee record appears in the table.
+
+3. Try to authenticate the added employee/user:
+
+username: user-10150
+password: password123
+
+---
+
+Pass Criteria
+
+- Validation prevents incorrect data.
+- Valid employee record is saved successfully.
+- Record appears in the H2 database.
+
+---
+
+## Test Case 5 — Update Employee Information
+
+Feature / Area Tested
+Employee Update
+
+Objective
+Verify that HR/Admin users can update employee information and that validation rules are enforced.
+
+**Note**: Employee number, phone number, and government IDs (SSS, PhilHealth, Pag-IBIG, TIN) must be unique in the database. Use unique values (not the provided examples) or check the [employees CSV file](https://github.com/imperionite/oop/blob/main/src/main/resources/employees.csv) for details.
+
+Preconditions
+
+- Tester is logged in as **Admin or HR**.
+- At least one employee exists in the employee table.
+
+---
+
+### Test Steps
+
+#### Step 1 — Select an Employee
+
+1. Select an employee record from the table by clicking an employee.
+2. Click **Update Record**.
+
+---
+
+#### Step 2 — Attempt Invalid Update
+
+Modify fields with invalid values.
+
+Example:
+
+Phone
+
+```
+123
+```
+
+Expected rule:
+
+```
+918-621-603 format
+```
+
+TIN
+
+```
+123
+```
+
+Expected rule:
+
+```
+876-809-437-000 format
+```
+
+4. Click **Save**.
+
+Expected Result
+
+- The system should **reject the update**.
+- Validation errors appear.
+
+---
+
+#### Step 3 — Enter Valid Updated Values
+
+Update with valid values.
+
+Example:
+
+Phone
+
+```
+917-888-222
+```
+
+Position
+
+```
+Senior HR Assistant
+```
+
+Status
+
+```
+Regular
+```
+
+5. Click **Save**.
+
+Expected Result
+
+- Changes are saved successfully.
+- The employee table reflects the updated values.
+
+---
+
+#### Step 4 — Verify Database Update
+
+Open H2 console and run:
+
+```
+SELECT phone_number, position
+FROM employees
+WHERE employee_number = '10150';
+```
+
+Expected Result
+
+- The updated values appear in the database.
+
+---
+
+Pass Criteria
+
+- Invalid updates are blocked by validation.
+- Valid updates are saved.
+- Database reflects the updated record.
+
+---
+
+## Test Case 6 — Delete Employee Record
+
+Feature / Area Tested
+Employee Deletion
+
+Objective
+Verify that HR/Admin users can delete employee records and confirm the deletion in the database and authentication system.
+
+Preconditions
+
+- Tester is logged in as **Admin or HR**.
+- The employee to be deleted exists.
+
+Example employee
+
+```
+10150
+```
+
+---
+
+### Test Steps
+
+#### Step 1 — Delete Employee
+
+1. Locate the employee record created in Test Case 4.
+2. Select the employee by clicking the employee in the table.
+4. Click **Delete Record**.
+5. Confirm the deletion if prompted.
+
+Expected Result
+
+- The employee disappears from the employee list.
+
+---
+
+#### Step 2 — Verify Database Removal
+
+Open the H2 console and run:
+
+```sh
+# if deleted employee exist
+SELECT * FROM employees WHERE employee_number = '10150';
+
+# if deleted employee associated with user exist
+SELECT * FROM users WHERE username = 'user-10150';
+```
+
+Expected Result
+
+- The query returns **no results**.
+
+---
+
+#### Step 3 — Attempt Login with Deleted Employee
+
+If the system created a user account:
+
+Example login
+
+```
+username: user-10150
+password: password123
+```
+
+Steps
+
+1. Log out of the system.
+2. Attempt to log in using the deleted employee account.
+
+Expected Result
+
+- Login should **fail**.
+- The system should display **invalid credentials**.
+
+---
+
+Pass Criteria
+
+- Employee record is removed from UI.
+- Employee record is removed from the database.
+- Deleted employee cannot log in.
+
+---
