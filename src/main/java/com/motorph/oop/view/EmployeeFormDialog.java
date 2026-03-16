@@ -18,9 +18,9 @@ public class EmployeeFormDialog extends JDialog {
     };
 
     private static final String[] ADD_PLACEHOLDERS = {
-            "10001", "Cruz", "Juan", "1965-02-14", "123 Intramuros, Manila",
-            "918-621-603", "52-0109570-6", "136451303068", "876-809-437-000", "113017988667",
-            "Probationary", "Software Architect", "", "85000.00", "500", "500", "500", "Auto-calc", "Auto-calc"
+            "10040", "Cruz", "Juan", "1965-02-14", "",
+            "", "", "136451303068", "", "113017988667",
+            "Probationary", "", "", "85000.00", "500", "500", "500", "Auto-calc", "Auto-calc"
     };
 
     // Status options for dropdown
@@ -59,6 +59,7 @@ public class EmployeeFormDialog extends JDialog {
     }
 
     private void setupUI(boolean isEdit) {
+
         setTitle(isEdit ? "Edit Employee Record" : "Register New Employee");
         setLayout(new BorderLayout());
 
@@ -67,38 +68,66 @@ public class EmployeeFormDialog extends JDialog {
         container.setBackground(Color.WHITE);
 
         for (int i = 0; i < LABELS.length; i++) {
+
             JLabel lbl = new JLabel(LABELS[i]);
             lbl.setFont(new Font("SansSerif", Font.BOLD, 12));
             container.add(lbl);
 
-            // Status (10) and Supervisor (12) use ComboBox
+            // STATUS COMBOBOX
             if (i == 10) {
+
                 JComboBox<String> statusCombo = new JComboBox<>(STATUS_OPTIONS);
                 statusCombo.setPreferredSize(new Dimension(200, 25));
+
                 inputComponents[i] = statusCombo;
                 container.add(statusCombo);
-            } else if (i == 12) {
+
+            }
+
+            // SUPERVISOR COMBOBOX
+            else if (i == 12) {
+
                 JComboBox<String> supervisorCombo = new JComboBox<>(availableSupervisors.toArray(new String[0]));
+
                 supervisorCombo.setPreferredSize(new Dimension(200, 25));
+
                 inputComponents[i] = supervisorCombo;
                 container.add(supervisorCombo);
-            } else {
+
+            }
+
+            // TEXT FIELDS
+            else {
+
                 JTextField field = new JTextField();
                 field.setBackground(Color.WHITE);
+
+                // Placeholder setup for ADD mode
                 if (!isEdit) {
                     field.setText(ADD_PLACEHOLDERS[i]);
                     field.setForeground(Color.GRAY);
                     setupPlaceholder(field, ADD_PLACEHOLDERS[i]);
                 }
+
                 inputComponents[i] = field;
                 container.add(field);
             }
 
+            // Error label column
             errorLabels[i] = new JLabel("");
             errorLabels[i].setForeground(Color.RED);
             errorLabels[i].setFont(new Font("SansSerif", Font.PLAIN, 10));
+
             container.add(errorLabels[i]);
         }
+
+        /*
+         * Make calculated fields non-editable
+         * Gross Semi-monthly (index 17)
+         * Hourly Rate (index 18)
+         */
+        ((JTextField) inputComponents[17]).setEditable(false);
+        ((JTextField) inputComponents[18]).setEditable(false);
 
         if (isEdit) {
             populateFields();
@@ -107,8 +136,10 @@ public class EmployeeFormDialog extends JDialog {
         }
 
         JPanel footer = createFooter();
+
         add(new JScrollPane(container), BorderLayout.CENTER);
         add(footer, BorderLayout.SOUTH);
+
         setSize(750, 850);
         setLocationRelativeTo(getOwner());
     }
@@ -247,18 +278,31 @@ public class EmployeeFormDialog extends JDialog {
 
     @SuppressWarnings("unchecked")
     private String[] extractFieldTexts() {
+
         String[] fieldTexts = new String[19];
+
         for (int i = 0; i < 19; i++) {
-            if (i == 10) { // Status ComboBox
+
+            if (i == 10) { // Status
                 fieldTexts[i] = (String) ((JComboBox<String>) inputComponents[i]).getSelectedItem();
-            } else if (i == 12) { // Supervisor ComboBox
+
+            } else if (i == 12) { // Supervisor
                 fieldTexts[i] = (String) ((JComboBox<String>) inputComponents[i]).getSelectedItem();
+
             } else {
+
                 JTextField field = (JTextField) inputComponents[i];
                 String text = field.getText().trim();
-                fieldTexts[i] = (!isEdit && text.equals(ADD_PLACEHOLDERS[i])) ? "" : text;
+
+                // Detect placeholder using color
+                if (!isEdit && field.getForeground().equals(Color.GRAY)) {
+                    fieldTexts[i] = "";
+                } else {
+                    fieldTexts[i] = text;
+                }
             }
         }
+
         return fieldTexts;
     }
 

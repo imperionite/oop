@@ -150,7 +150,9 @@ The system aims to:
 
 - [ms1](https://github.com/imperionite/oop/tree/ms1) – Core Architecture & OOP Implementation from MS 1
 
-- [ms2-draft](https://github.com/imperionite/oop/tree/ms1-draft) – Major coding sprint for MS 2 (wihout cleanup)
+- [ms2-draft](https://github.com/imperionite/oop/tree/ms2-draft) – Major coding sprint for MS 2 (wihout cleanup)
+
+- [ms2](https://github.com/imperionite/oop/tree/ms2) – Major coding sprint for MS 2 (with cleanup)
 
 This branch establishes the foundation of the system including:
 

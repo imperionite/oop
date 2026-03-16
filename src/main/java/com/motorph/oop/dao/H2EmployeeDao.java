@@ -18,15 +18,15 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
         String sql = "SELECT * FROM employees ORDER BY employee_number";
 
         try (Connection conn = H2DatabaseManager.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(sql);
-                ResultSet rs = pstmt.executeQuery()) {
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
 
             while (rs.next()) {
                 employees.add(mapResultSetToEmployee(rs));
             }
 
         } catch (SQLException e) {
-            System.err.println("H2EmployeeDao.getAllEmployees error: " + e.getMessage());
+            throw new RuntimeException("Failed to fetch employees: " + e.getMessage(), e);
         }
 
         return employees;
@@ -46,13 +46,18 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
                 """;
 
         try (Connection conn = H2DatabaseManager.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             setEmployeeParams(pstmt, emp);
-            pstmt.executeUpdate();
+
+            int rows = pstmt.executeUpdate();
+
+            if (rows == 0) {
+                throw new RuntimeException("Employee insertion failed: no rows affected.");
+            }
 
         } catch (SQLException e) {
-            System.err.println("H2EmployeeDao.addEmployee error: " + e.getMessage());
+            throw new RuntimeException("Failed to add employee: " + e.getMessage(), e);
         }
     }
 
@@ -70,18 +75,17 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
                 """;
 
         try (Connection conn = H2DatabaseManager.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             int index = 1;
 
             pstmt.setString(index++, emp.getLastName());
             pstmt.setString(index++, emp.getFirstName());
 
-            if (emp.getBirthday() != null) {
+            if (emp.getBirthday() != null)
                 pstmt.setDate(index++, Date.valueOf(emp.getBirthday()));
-            } else {
+            else
                 pstmt.setNull(index++, Types.DATE);
-            }
 
             pstmt.setString(index++, emp.getAddress());
             pstmt.setString(index++, emp.getPhoneNumber());
@@ -104,28 +108,32 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
             int rows = pstmt.executeUpdate();
 
             if (rows == 0) {
-                System.err.println("Update failed: employee not found -> " + emp.getEmployeeNumber());
+                throw new RuntimeException("Update failed: employee not found -> " + emp.getEmployeeNumber());
             }
 
         } catch (SQLException e) {
-            System.err.println("H2EmployeeDao.updateEmployee error: " + e.getMessage());
+            throw new RuntimeException("Failed to update employee: " + e.getMessage(), e);
         }
     }
 
     @Override
     public void deleteEmployee(String id) {
+
         String sql = "DELETE FROM employees WHERE employee_number = ?";
+
         try (Connection conn = H2DatabaseManager.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
             pstmt.setString(1, id);
+
             int rows = pstmt.executeUpdate();
-            if (rows > 0) {
-                System.out.println("Employee deleted: " + id);
-            } else {
-                System.err.println("Employee not found: " + id);
+
+            if (rows == 0) {
+                throw new RuntimeException("Employee not found: " + id);
             }
+
         } catch (SQLException e) {
-            System.err.println("H2EmployeeDao.deleteEmployee error: " + e.getMessage());
+            throw new RuntimeException("Failed to delete employee: " + e.getMessage(), e);
         }
     }
 
@@ -135,7 +143,7 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
         String sql = "SELECT * FROM employees WHERE employee_number = ?";
 
         try (Connection conn = H2DatabaseManager.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, id);
 
@@ -144,11 +152,10 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
                 if (rs.next()) {
                     return mapResultSetToEmployee(rs);
                 }
-
             }
 
         } catch (SQLException e) {
-            System.err.println("H2EmployeeDao.findById error: " + e.getMessage());
+            throw new RuntimeException("Failed to find employee: " + e.getMessage(), e);
         }
 
         return null;
@@ -162,11 +169,10 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
         pstmt.setString(index++, emp.getLastName());
         pstmt.setString(index++, emp.getFirstName());
 
-        if (emp.getBirthday() != null) {
+        if (emp.getBirthday() != null)
             pstmt.setDate(index++, Date.valueOf(emp.getBirthday()));
-        } else {
+        else
             pstmt.setNull(index++, Types.DATE);
-        }
 
         pstmt.setString(index++, emp.getAddress());
         pstmt.setString(index++, emp.getPhoneNumber());
@@ -194,9 +200,8 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
         emp.setFirstName(rs.getString("first_name"));
 
         Date sqlDate = rs.getDate("birthday");
-        if (sqlDate != null) {
+        if (sqlDate != null)
             emp.setBirthday(sqlDate.toLocalDate());
-        }
 
         emp.setAddress(rs.getString("address"));
         emp.setPhoneNumber(rs.getString("phone_number"));
@@ -219,9 +224,7 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
     }
 
     private BigDecimal getBigDecimal(ResultSet rs, String column) throws SQLException {
-
         BigDecimal value = rs.getBigDecimal(column);
-
         return value != null ? value : BigDecimal.ZERO;
     }
 }
