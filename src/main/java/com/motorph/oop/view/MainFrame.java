@@ -243,7 +243,7 @@ public class MainFrame extends JFrame {
     private JPanel createButtonPanel() {
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 20));
 
-        btnNew = new JButton("Add New Employee");
+        btnNew = new JButton("Add Employee");
         btnUpdate = new JButton("Update Record");
         btnDelete = new JButton("Delete Record");
 

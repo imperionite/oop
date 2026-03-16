@@ -3,9 +3,11 @@ package com.motorph.oop.service;
 import com.motorph.oop.dao.EmployeeDaoInterface;
 import com.motorph.oop.dao.H2EmployeeDao;
 import com.motorph.oop.model.Employee;
+
 import java.util.List;
 
 public class EmployeeService {
+
     private final EmployeeDaoInterface employeeDao;
     private final UserService userService;
 
@@ -23,8 +25,11 @@ public class EmployeeService {
     }
 
     public void addEmployee(Employee employee) {
+
+        // Step 1: Insert employee first
         employeeDao.addEmployee(employee);
-        // Auto-create user account
+
+        // Step 2: Only create login if employee insert succeeds
         userService.createUserForEmployee(employee.getEmployeeNumber());
     }
 
@@ -33,9 +38,11 @@ public class EmployeeService {
     }
 
     public void deleteEmployee(String employeeNumber) {
-        // Delete associated user first
+
+        // Remove user login first
         userService.deleteUserByEmployeeNumber(employeeNumber);
-        // Then delete employee
+
+        // Then remove employee record
         employeeDao.deleteEmployee(employeeNumber);
     }
 }
