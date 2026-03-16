@@ -47,7 +47,7 @@ Linux / Mac
 
 ---
 
-# Test Case 2 — Valid User Login
+## Test Case 2 — Valid User Login
 
 **Feature / Area Tested**
 User Login Authentication
@@ -96,7 +96,7 @@ password: password123
 
 ---
 
-# Test Case 3 — Invalid Login Handling
+## Test Case 3 — Invalid Login Handling
 
 **Feature / Area Tested**
 Invalid Login Handling
@@ -267,9 +267,9 @@ Expected Result
 
 Correct the values using valid formats.
 
-**Note**: Employee number, phone number, and government IDs (SSS, PhilHealth, Pag-IBIG, TIN) must be unique in the database. Use unique values (not the provided examples) or check the [employees CSV file](https://github.com/imperionite/oop/blob/main/src/main/resources/employees.csv) for details.
+**Note**: Employee number, phone number, and government IDs (SSS, PhilHealth, Pag-IBIG, TIN) must be unique in the database. Use unique values (if not using the provided examples below) or check the [employees CSV file](https://github.com/imperionite/oop/blob/main/src/main/resources/employees.csv) for details.
 
-Example valid values:
+##### Example valid values for creating new employee/user (You can use the following values):
 
 Employee Number
 
@@ -374,11 +374,11 @@ Password: (blank)
 
 2. Run the query:
 
-```sh
-# check new employee
+```sql
+-- check new employee
 SELECT * FROM employees WHERE employee_number = '10150';
 
-# check associated user
+-- check associated user
 SELECT * FROM users WHERE username = 'user-10150' AND role = 'Employee';
 ```
 
@@ -409,7 +409,7 @@ Employee Update
 Objective
 Verify that HR/Admin users can update employee information and that validation rules are enforced.
 
-**Note**: Employee number, phone number, and government IDs (SSS, PhilHealth, Pag-IBIG, TIN) must be unique in the database. Use unique values (not the provided examples) or check the [employees CSV file](https://github.com/imperionite/oop/blob/main/src/main/resources/employees.csv) for details.
+**Note**: Employee number, phone number, and government IDs (SSS, PhilHealth, Pag-IBIG, TIN) must be unique in the database. Use unique values (if not using the provided examples below) or check the [employees CSV file](https://github.com/imperionite/oop/blob/main/src/main/resources/employees.csv) for details.
 
 Preconditions
 
@@ -470,7 +470,7 @@ Expected Result
 
 Update with valid values.
 
-Example:
+##### Valid update values example (can be use):
 
 Phone
 
@@ -503,8 +503,8 @@ Expected Result
 
 Open H2 console and run:
 
-```sh
-# replace the correct value of employee number updated
+```sql
+-- replace the correct value of employee number being updated
 SELECT phone_number, position
 FROM employees
 WHERE employee_number = '10150';
@@ -564,11 +564,11 @@ Expected Result
 
 Open the H2 console and run:
 
-```sh
-# verify if deleted employee exist
+```sql
+-- verify if deleted employee exist
 SELECT * FROM employees WHERE employee_number = '10150';
 
-# verify if deleted employee associated with user exist
+-- verify if deleted employee associated with user exist
 SELECT * FROM users WHERE username = 'user-10150';
 ```
 
@@ -607,5 +607,115 @@ Pass Criteria
 - Employee record is removed from UI.
 - Employee record is removed from the database.
 - Deleted employee cannot log in.
+
+---
+
+## Test Case 7 – Record Attendance and Time Tracking
+
+**Objective:**  
+Verify that the system correctly records employee login and logout times and stores them in the attendance table.
+
+**Preconditions:**
+
+- Tester must log in as a user/employee with Employee role (e.g., `user-10001`).
+
+### Test Procedure
+
+1. Launch the application.
+2. Log in; you will be redirected to the Attendance Management module.
+3. Select the employee number of the logged-in user (e.g., `10001`) from the dropdown on the right side of the table, then click **Load Attendance**. This loads all seeded attendance records from `attendance.csv` for 2024. Newly created users have no attendance history unless manually added.
+4. Click **Add Attendance**. Enter:
+   - **Date** (YYYY-MM-DD format)
+   - **Time In** (24-hour format)
+   - **Time Out** (24-hour format)
+
+   **Example:**
+
+   ```
+   Date: 2026-03-20
+   Time In: 11:00
+   Time Out: 20:00
+   ```
+
+5. Click **OK** to save the attendance record.
+6. Verify that the time-in, time-out, and status appear in the attendance table.
+7. Open the H2 Database Console.
+8. Run this query to verify the new record:
+
+   ```sql
+   SELECT * FROM attendance WHERE employee_number = '10001' AND Date = '2026-03-20';
+   ```
+
+**Expected Results:**
+
+- The attendance record appears in the system interface.
+- The record exists in the `attendance` table with:
+  - `employee_number`
+  - `date`
+  - `log_in`
+  - `log_out`
+
+**Pass Criteria:**  
+Attendance record is successfully saved and displayed in both the GUI and database.
+
+---
+
+## Test Case 8 – Submit Leave Request
+
+**Objective:**  
+Verify that an employee can submit a leave request and that it is stored with status **PENDING**.
+
+**Preconditions:**
+
+- Tester is logged in as an employee account (e.g., `user-10034`).
+- The employee exists in the `employees` table.
+
+**Test Procedure:**
+
+1. Launch the application.
+
+2. Log in using employee credentials (e.g., `user-10034`).
+
+3. Click **Leave Request** button.
+
+4. Enter the following details:
+
+   | Field      | Value        |
+   | ---------- | ------------ |
+   | Start Date | `2026-06-01` |
+   | End Date   | `2026-07-01` |
+   | Reason     | `Vacation`   |
+
+5. Click **Submit Request**.
+
+6. Navigate to **My Leave History** in the menu.
+
+7. Verify the submitted leave request appears in the list.  
+   _If not visible, click the **🔄 Refresh** button._
+
+8. Confirm the request **Status** displays as **PENDING**.
+
+9. Open the **H2 Database Console**.
+
+10. Execute this query (replace `EMPLOYEE_NUMBER_USED` with actual employee number):
+
+    ```sql
+    SELECT * FROM leave_requests
+    WHERE employee_number = 'EMPLOYEE_NUMBER_USED';
+    ```
+
+**Expected Results:**
+
+- Leave request appears in the **My Leave History** GUI list with **Status: PENDING**.
+- Database query returns one record with:
+  - `employee_number` = logged-in employee
+  - `start_date` = `2026-06-01`
+  - `end_date` = `2026-07-01`
+  - `reason` = `Vacation`
+  - `status` = `PENDING`
+  - `submitted_date` = current timestamp (auto-populated)
+
+**Pass Criteria:**  
+Leave request is successfully stored and visible in **both** the application GUI and `leave_requests` table.
 
 ---

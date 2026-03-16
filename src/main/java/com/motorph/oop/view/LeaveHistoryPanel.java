@@ -67,6 +67,7 @@ public class LeaveHistoryPanel extends JPanel {
 
         JButton refreshButton = new JButton("🔄 Refresh");
         styleButton(refreshButton);
+        refreshButton.setForeground(Color.BLACK);
         refreshButton.addActionListener(e -> loadLeaveHistory());
         buttonPanel.add(refreshButton);
         add(buttonPanel, BorderLayout.SOUTH);
