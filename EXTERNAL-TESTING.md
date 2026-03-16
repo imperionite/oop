@@ -1,5 +1,18 @@
 # External QA Test Cases
 
+## Table of Contents
+
+- [Test Case 1 — Application Startup](#test-case-1--application-startup)
+- [Test Case 2 — Valid User Login](#test-case-2--valid-user-login)
+- [Test Case 3 — Invalid Login Handling](#test-case-3--invalid-login-handling)
+- [Test Case 4 — Add New Employee (Employee CRUD)](#test-case-4--add-new-employee-employee-crud)
+- [Test Case 5 — Update Employee Information](#test-case-5--update-employee-information)
+- [Test Case 6 — Delete Employee Record](#test-case-6--delete-employee-record)
+- [Test Case 7 — Record Attendance and Time Tracking](#test-case-7--record-attendance-and-time-tracking)
+- [Test Case 8 — Submit Leave Request](#test-case-8--submit-leave-request)
+- [Test Case 9 — Approve or Reject Leave Request (HR)](#test-case-9--approve-or-reject-leave-request-hr)
+- [Test Case 10 — Salary Calculation and IT Audit View](#test-case-10--salary-calculation-and-it-audit-view)
+
 ## Test Case 1 — Application Startup
 
 **Feature / Area Tested**
@@ -756,3 +769,61 @@ Expected Results:
 Pass Criteria:
 
 - Leave request status updates correctly in both GUI and database.
+
+---
+
+## Test Case 10 – Salary Calculation and IT Audit View
+
+**Objective:**  
+Verify that an IT user can access the **IT Audit** view and generate their payroll/salary calculation via **My Profile**.
+
+**Preconditions:**
+
+- Tester logs in as IT user (e.g., `user-10005` / `password123`).
+- Attendance data exists for **2024** (Jan-May mostly empty; Jun-Dec populated).
+
+**Test Procedure:**
+
+1. Launch the application.
+
+2. Log in using IT credentials:
+
+   | Field    | Value         |
+   | -------- | ------------- |
+   | Username | `user-10005`  |
+   | Password | `password123` |
+
+3. Navigate to **IT Audit Frame** (also accessible to Admin user).
+
+4. Navigate to **My Profile** module in menu.
+
+5. In **Payroll Period** dropdown, select a month:
+   - Test **January 2024** (expected empty/low attendance).
+   - Test **July 2024** (expected populated attendance).
+
+6. Verify salary calculation displays based on **Regular employee logic** (basic salary regardless of attendance).
+
+**Expected Results:**
+
+| Month        | Attendance Data | Salary Calculation Logic | Displayed Fields        |
+| ------------ | --------------- | ------------------------ | ----------------------- |
+| **Jan 2024** | Empty/Low       | **Basic Salary** (fixed) | Basic pay, total salary |
+| **Jul 2024** | Populated       | **Basic Salary** (fixed) | Basic pay, total salary |
+| **Status**   | Regular IT User | **Not hourly-based**     | No hour deductions      |
+
+**Key Verification Points:**
+
+- **Regular employees** (like IT user): Salary = **Basic Salary** (attendance irrelevant).
+- **Probationary employees** (user-10022 to user-10031): Salary = **Hourly-based** (attendance-dependent).
+- **Payroll Period dropdown**: Shows **January-December 2024** only.
+- **IT Audit Frame**: Accessible and displays relevant audit data.
+
+**Pass Criteria:**
+
+- IT user successfully accesses **IT Audit Frame**.
+- **My Profile** generates salary calculation using **Regular employee logic** (basic salary).
+- Salary displays correctly for both empty (Jan-May) and populated (Jun-Dec) attendance months.
+- No hourly deductions applied to Regular IT user.
+
+**Alternative Test (Optional):**  
+Login as **Probationary user** (e.g., `user-10022`) and verify **hourly-based calculation** applies instead.
