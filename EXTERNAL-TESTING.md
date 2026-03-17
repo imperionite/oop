@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Getting Started](#getting-started)
 - [Test Case 1 — Application Startup](#test-case-1--application-startup)
 - [Test Case 2 — Valid User Login](#test-case-2--valid-user-login)
 - [Test Case 3 — Invalid Login Handling](#test-case-3--invalid-login-handling)
@@ -12,6 +13,18 @@
 - [Test Case 8 — Submit Leave Request](#test-case-8--submit-leave-request)
 - [Test Case 9 — Approve or Reject Leave Request (HR)](#test-case-9--approve-or-reject-leave-request-hr)
 - [Test Case 10 — Salary Calculation and IT Audit View](#test-case-10--salary-calculation-and-it-audit-view)
+
+## Getting Started
+
+```sh
+# IMPORTANT: For any discrepancy or something unclear don't hesitate to ping the maintainer
+# Java JDK 17 or later is installed
+# No need to install Maven
+
+# Fork the repo or clone
+git clone git@github.com:imperionite/oop.git
+cd oop
+```
 
 ## Test Case 1 — Application Startup
 
@@ -24,7 +37,7 @@ Verify that the Java application launches successfully and displays the main log
 **Preconditions**
 
 - Java JDK 17 or later is installed.
-- Maven or Maven Wrapper is available.
+- Maven or Maven Wrapper is available (No need to install Maven).
 - The tester has cloned or fork the project.
 
 **Test Steps**
@@ -740,7 +753,7 @@ Preconditions:
 Test Procedure:
 
 1. Launch the application.
-2. Log in using an Admin or HR account.
+2. Log in using an HR account.
 3. Navigate to the Leave Request Management module named **Manage Leaves** in the menu. Click the button.
 4. Locate a leave request with status PENDING. Click the entry.
 5. Select the request.
