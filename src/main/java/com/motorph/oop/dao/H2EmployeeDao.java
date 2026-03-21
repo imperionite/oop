@@ -57,7 +57,7 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to add employee: " + e.getMessage(), e);
+            throw new RuntimeException(mapEmployeeConstraintError(e, "add"), e);
         }
     }
 
@@ -112,7 +112,7 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to update employee: " + e.getMessage(), e);
+            throw new RuntimeException(mapEmployeeConstraintError(e, "update"), e);
         }
     }
 
@@ -227,5 +227,32 @@ public class H2EmployeeDao implements EmployeeDaoInterface {
     private BigDecimal getBigDecimal(ResultSet rs, String column) throws SQLException {
         BigDecimal value = rs.getBigDecimal(column);
         return value != null ? value : BigDecimal.ZERO;
+    }
+
+    private String mapEmployeeConstraintError(SQLException e, String action) {
+        String message = e.getMessage();
+
+        if (message != null && message.contains("23505")) {
+            if (message.contains("PHONE_NUMBER")) {
+                return "Phone number already exists";
+            }
+            if (message.contains("SSS_NUMBER")) {
+                return "SSS number already exists";
+            }
+            if (message.contains("PHILHEALTH_NUMBER")) {
+                return "PhilHealth number already exists";
+            }
+            if (message.contains("TIN_NUMBER")) {
+                return "TIN already exists";
+            }
+            if (message.contains("PAGIBIG_NUMBER")) {
+                return "Pag-IBIG number already exists";
+            }
+            if (message.contains("PRIMARY_KEY") || message.contains("EMPLOYEE_NUMBER")) {
+                return "Employee ID already exists";
+            }
+        }
+
+        return "Failed to " + action + " employee";
     }
 }

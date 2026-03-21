@@ -4,12 +4,15 @@ import com.motorph.oop.model.Employee;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.regex.Pattern;
 
 public class EmployeeValidator {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final LocalDate MIN_BIRTHDAY = LocalDate.of(1900, 1, 1);
+    private static final int MIN_EMPLOYEE_AGE = 18;
 
     private static final Pattern EMPLOYEE_NUMBER_PATTERN = Pattern.compile("^\\d{5}$");
     private static final Pattern PHONE_PATTERN = Pattern.compile("^\\d{9}$"); // Fixed
@@ -27,9 +30,9 @@ public class EmployeeValidator {
         // Employee Number
         String empNum = fieldTexts[0].trim();
         if (isAddMode && empNum.isEmpty()) {
-            errors[0] = "Employee # required (10001)";
+            errors[0] = "Required";
         } else if (!empNum.isEmpty() && !EMPLOYEE_NUMBER_PATTERN.matcher(empNum).matches()) {
-            errors[0] = "Employee #: 5 digits (10001)";
+            errors[0] = "Use 5 digits";
         }
 
         // Names
@@ -37,13 +40,13 @@ public class EmployeeValidator {
         String firstName = fieldTexts[2].trim();
 
         if (lastName.isEmpty()) {
-            errors[1] = "Last name required";
+            errors[1] = "Required";
         } else if (!NAME_PATTERN.matcher(lastName).matches()) {
             errors[1] = "Letters only";
         }
 
         if (firstName.isEmpty()) {
-            errors[2] = "First name required";
+            errors[2] = "Required";
         } else if (!NAME_PATTERN.matcher(firstName).matches()) {
             errors[2] = "Letters only";
         }
@@ -51,41 +54,41 @@ public class EmployeeValidator {
         // Phone
         String phone = fieldTexts[5].trim();
         if (phone.isEmpty()) {
-            errors[5] = "Phone required";
+            errors[5] = "Required";
         } else if (!PHONE_PATTERN.matcher(phone.replace("-", "")).matches()) {
-            errors[5] = "Phone: 918-621-603";
+            errors[5] = "Use 918-621-603";
         }
 
         // SSS
         String sss = fieldTexts[6].trim();
         if (sss.isEmpty()) {
-            errors[6] = "SSS required";
+            errors[6] = "Required";
         } else if (!SSS_PATTERN.matcher(sss).matches()) {
-            errors[6] = "SSS: 52-0109570-6";
+            errors[6] = "Use 52-0109570-6";
         }
 
         // PhilHealth
         String philhealth = fieldTexts[7].trim();
         if (philhealth.isEmpty()) {
-            errors[7] = "PhilHealth required";
+            errors[7] = "Required";
         } else if (!PHILHEALTH_PATTERN.matcher(philhealth).matches()) {
-            errors[7] = "PhilHealth: 12 digits";
+            errors[7] = "Use 12 digits";
         }
 
         // TIN
         String tin = fieldTexts[8].trim();
         if (tin.isEmpty()) {
-            errors[8] = "TIN required";
+            errors[8] = "Required";
         } else if (!TIN_PATTERN.matcher(tin).matches()) {
-            errors[8] = "TIN: 876-809-437-000";
+            errors[8] = "Use 000-000-000-000";
         }
 
         // Pag-IBIG
         String pagibig = fieldTexts[9].trim();
         if (pagibig.isEmpty()) {
-            errors[9] = "Pag-IBIG required";
+            errors[9] = "Required";
         } else if (!PAGIBIG_PATTERN.matcher(pagibig).matches()) {
-            errors[9] = "Pag-IBIG: 12 digits";
+            errors[9] = "Use 12 digits";
         }
 
         // Status
@@ -97,7 +100,7 @@ public class EmployeeValidator {
         // Position
         String position = fieldTexts[11].trim();
         if (position.isEmpty()) {
-            errors[11] = "Position required";
+            errors[11] = "Required";
         }
 
         // Supervisor
@@ -112,10 +115,22 @@ public class EmployeeValidator {
             String birthdayText = fieldTexts[3].trim();
             if (!birthdayText.isEmpty()) {
                 birthday = LocalDate.parse(birthdayText, DATE_FORMAT);
+                if (birthday.isAfter(LocalDate.now())) {
+                    errors[3] = "Invalid date of birth";
+                } else if (birthday.isBefore(MIN_BIRTHDAY)) {
+                    errors[3] = "Invalid date of birth";
+                } else if (birthday.isAfter(LocalDate.now().minusYears(MIN_EMPLOYEE_AGE))) {
+                    errors[3] = "Employee must be at least 18 years old";
+                }
             }
-        } catch (Exception e) {
-            errors[3] = "Invalid date (yyyy-MM-dd)";
+        } catch (DateTimeParseException e) {
+            errors[3] = "Invalid date of birth";
         }
+
+        BigDecimal basicSalary = parseMoneyField(fieldTexts[13], true, errors, 13);
+        BigDecimal riceSubsidy = parseMoneyField(fieldTexts[14], false, errors, 14);
+        BigDecimal phoneAllowance = parseMoneyField(fieldTexts[15], false, errors, 15);
+        BigDecimal clothingAllowance = parseMoneyField(fieldTexts[16], false, errors, 16);
 
         // Check for errors
         boolean hasErrors = false;
@@ -148,13 +163,12 @@ public class EmployeeValidator {
         employee.setPosition(position);
         employee.setSupervisor(supervisor.isEmpty() ? null : supervisor);
 
-        // Parse monetary values
-        employee.setBasicSalary(parseBigDecimal(fieldTexts[13]));
-        employee.setRiceSubsidy(parseBigDecimal(fieldTexts[14]));
-        employee.setPhoneAllowance(parseBigDecimal(fieldTexts[15]));
-        employee.setClothingAllowance(parseBigDecimal(fieldTexts[16]));
-        employee.setGrossSemiMonthly(parseBigDecimal(fieldTexts[17]));
-        employee.setHourlyRate(parseBigDecimal(fieldTexts[18]));
+        employee.setBasicSalary(basicSalary);
+        employee.setRiceSubsidy(riceSubsidy);
+        employee.setPhoneAllowance(phoneAllowance);
+        employee.setClothingAllowance(clothingAllowance);
+        employee.setGrossSemiMonthly(parseCalculatedBigDecimal(fieldTexts[17]));
+        employee.setHourlyRate(parseCalculatedBigDecimal(fieldTexts[18]));
 
         // Apply salary calculations
         EmployeeSalaryCalculator.applyDefaultsAndCalculations(employee, isAddMode);
@@ -162,12 +176,38 @@ public class EmployeeValidator {
         return new ValidationResult(true, null, employee);
     }
 
-    private static BigDecimal parseBigDecimal(String text) {
-        if (text == null)
-            return BigDecimal.ZERO;
+    private static BigDecimal parseMoneyField(String text, boolean mustBePositive, String[] errors, int errorIndex) {
+        String value = text == null ? "" : text.trim();
 
-        String clean = text.replaceAll("[^\\d.]", "");
-        return clean.isEmpty() ? BigDecimal.ZERO : new BigDecimal(clean);
+        if (value.isEmpty()) {
+            errors[errorIndex] = mustBePositive ? "Required" : null;
+            return BigDecimal.ZERO;
+        }
+
+        try {
+            BigDecimal amount = new BigDecimal(value);
+            if (amount.compareTo(BigDecimal.ZERO) < 0) {
+                errors[errorIndex] = "Use numbers only";
+            } else if (mustBePositive && amount.compareTo(BigDecimal.ZERO) == 0) {
+                errors[errorIndex] = "Must be greater than 0";
+            }
+            return amount;
+        } catch (NumberFormatException e) {
+            errors[errorIndex] = "Use numbers only";
+            return BigDecimal.ZERO;
+        }
+    }
+
+    private static BigDecimal parseCalculatedBigDecimal(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        try {
+            return new BigDecimal(text.trim());
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO;
+        }
     }
 
     public static class ValidationResult {

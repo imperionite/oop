@@ -27,6 +27,10 @@ public class EmployeeService {
     }
 
     public void addEmployee(Employee employee) {
+        if (employeeDao.findById(employee.getEmployeeNumber()) != null
+                || userService.userExistsByEmployeeNumber(employee.getEmployeeNumber())) {
+            throw new RuntimeException("Employee ID already exists");
+        }
 
         // Step 1: Insert employee first
         employeeDao.addEmployee(employee);
