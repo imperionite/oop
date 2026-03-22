@@ -5,6 +5,10 @@ import com.motorph.oop.dao.H2EmployeeDao;
 import com.motorph.oop.model.Employee;
 import com.motorph.oop.service.EmployeeValidator;
 import javax.swing.*;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -110,6 +114,9 @@ public class EmployeeFormDialog extends JDialog {
                 }
 
                 inputComponents[i] = field;
+                if (isMoneyField(i)) {
+                    ((AbstractDocument) field.getDocument()).setDocumentFilter(new DecimalDocumentFilter());
+                }
                 container.add(field);
             }
 
@@ -272,7 +279,9 @@ public class EmployeeFormDialog extends JDialog {
                     "Success", JOptionPane.INFORMATION_MESSAGE);
             dispose();
         } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Save Error", JOptionPane.ERROR_MESSAGE);
+            if (!showDatabaseErrorNearField(ex.getMessage())) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Save Error", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 
@@ -312,5 +321,65 @@ public class EmployeeFormDialog extends JDialog {
 
     public boolean isConfirmed() {
         return confirmed;
+    }
+
+    private boolean isMoneyField(int index) {
+        return index >= 13 && index <= 16;
+    }
+
+    private boolean showDatabaseErrorNearField(String message) {
+        int fieldIndex = mapErrorToField(message);
+        if (fieldIndex < 0) {
+            return false;
+        }
+
+        errorLabels[fieldIndex].setText(message);
+        inputComponents[fieldIndex].requestFocusInWindow();
+        return true;
+    }
+
+    private int mapErrorToField(String message) {
+        if (message == null) {
+            return -1;
+        }
+        if (message.contains("Employee ID")) {
+            return 0;
+        }
+        if (message.contains("Phone number")) {
+            return 5;
+        }
+        if (message.contains("SSS number")) {
+            return 6;
+        }
+        if (message.contains("PhilHealth number")) {
+            return 7;
+        }
+        if (message.contains("TIN")) {
+            return 8;
+        }
+        if (message.contains("Pag-IBIG")) {
+            return 9;
+        }
+        return -1;
+    }
+
+    private static class DecimalDocumentFilter extends DocumentFilter {
+        @Override
+        public void insertString(FilterBypass fb, int offset, String string, AttributeSet attr)
+                throws BadLocationException {
+            replace(fb, offset, 0, string, attr);
+        }
+
+        @Override
+        public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs)
+                throws BadLocationException {
+            String incoming = text == null ? "" : text;
+            String current = fb.getDocument().getText(0, fb.getDocument().getLength());
+            String next = current.substring(0, offset) + incoming + current.substring(offset + length);
+
+            if (next.isEmpty() || next.matches("\\d*(\\.\\d{0,2})?")) {
+                super.replace(fb, offset, length, text, attrs);
+            }
+        }
     }
 }

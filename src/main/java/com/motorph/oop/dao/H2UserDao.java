@@ -103,11 +103,11 @@ public class H2UserDao {
             pstmt.setString(3, role);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            System.err.println("Failed to create user " + username + ": " + e.getMessage());
-            // Ignore if user already exists
-            if (!e.getMessage().contains("already exists")) {
-                throw new RuntimeException(e);
+            String message = e.getMessage();
+            if (message != null && message.contains("23505")) {
+                throw new RuntimeException("Employee ID already exists", e);
             }
+            throw new RuntimeException("Failed to create user account", e);
         }
     }
 
