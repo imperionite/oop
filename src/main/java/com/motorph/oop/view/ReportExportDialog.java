@@ -1,59 +1,260 @@
 package com.motorph.oop.view;
 
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JFileChooser;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.Frame;
+import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import java.awt.*;
 import java.nio.file.Path;
 
 /**
- * Reusable dialog for report export options.
+ * Reusable dialog for report export configuration.
  *
- * TODO: Expand this with report-specific fields when the JasperReports services
- * are implemented.
+ * Task 2 Requirements:
+ * - Report period fields
+ * - Employee number when needed
+ * - PDF chooser
+ * - Validation
+ * - Exposed getters
  */
 public class ReportExportDialog extends JDialog {
 
-    private final JTextField periodField = new JTextField(12);
+    private JTextField txtStartPeriod;
+    private JTextField txtEndPeriod;
+    private JTextField txtEmployeeNumber;
+    private JTextField txtOutputPath;
+
+    private JLabel lblStartPeriod;
+    private JLabel lblEndPeriod;
+    private JLabel lblEmployeeNumber;
+
+    private JButton btnChooseFile;
+    private JButton btnExport;
+    private JButton btnCancel;
+
     private Path outputFile;
-    private boolean approved;
+    private boolean approved = false;
 
-    public ReportExportDialog(Frame owner, String title) {
-        super(owner, title, true);
-        setSize(520, 180);
-        setLocationRelativeTo(owner);
-        setLayout(new BorderLayout(10, 10));
+    private final boolean requiresPeriod;
+    private final boolean requiresEmployee;
 
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        form.add(new JLabel("Period:"));
-        form.add(periodField);
+    public ReportExportDialog(
+            Frame owner,
+            String reportTitle,
+            boolean requiresPeriod,
+            boolean requiresEmployee) {
+        super(owner, reportTitle + " Export", true);
 
-        JButton chooseFileButton = new JButton("Choose PDF File");
-        chooseFileButton.addActionListener(event -> chooseOutputFile());
-        form.add(chooseFileButton);
+        this.requiresPeriod = requiresPeriod;
+        this.requiresEmployee = requiresEmployee;
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton cancelButton = new JButton("Cancel");
-        JButton exportButton = new JButton("Export");
-        cancelButton.addActionListener(event -> dispose());
-        exportButton.addActionListener(event -> {
-            approved = true;
-            dispose();
-        });
-        actions.add(cancelButton);
-        actions.add(exportButton);
-
-        add(form, BorderLayout.CENTER);
-        add(actions, BorderLayout.SOUTH);
+        initializeComponents(reportTitle);
+        configureFieldVisibility();
+        setupListeners();
     }
 
-    public String getReportPeriod() {
-        return periodField.getText().trim();
+    private void initializeComponents(String reportTitle) {
+
+        setTitle(reportTitle + " Export");
+        setSize(550, 330);
+        setLocationRelativeTo(getOwner());
+        setResizable(false);
+        setLayout(new BorderLayout(15, 15));
+
+        JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        JLabel titleLabel = new JLabel("Export " + reportTitle);
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
+        titlePanel.add(titleLabel);
+
+        add(titlePanel, BorderLayout.NORTH);
+
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(8, 8, 8, 8);
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        // Start Period
+        lblStartPeriod = new JLabel("Start Period (YYYY-MM):");
+        txtStartPeriod = new JTextField(18);
+
+        // End Period
+        lblEndPeriod = new JLabel("End Period (YYYY-MM):");
+        txtEndPeriod = new JTextField(18);
+
+        // Employee Number
+        lblEmployeeNumber = new JLabel("Employee Number:");
+        txtEmployeeNumber = new JTextField(18);
+
+        // Output path
+        JLabel lblOutput = new JLabel("PDF Output:");
+
+        txtOutputPath = new JTextField(18);
+        txtOutputPath.setEditable(false);
+
+        btnChooseFile = new JButton("Choose File");
+
+        // Row 1
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        formPanel.add(lblStartPeriod, gbc);
+
+        gbc.gridx = 1;
+        formPanel.add(txtStartPeriod, gbc);
+
+        // Row 2
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(lblEndPeriod, gbc);
+
+        gbc.gridx = 1;
+        formPanel.add(txtEndPeriod, gbc);
+
+        // Row 3
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(lblEmployeeNumber, gbc);
+
+        gbc.gridx = 1;
+        formPanel.add(txtEmployeeNumber, gbc);
+
+        // Row 4
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        formPanel.add(lblOutput, gbc);
+
+        gbc.gridx = 1;
+        formPanel.add(txtOutputPath, gbc);
+
+        gbc.gridx = 2;
+        formPanel.add(btnChooseFile, gbc);
+
+        add(formPanel, BorderLayout.CENTER);
+
+        // Footer buttons
+        JPanel footerPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
+        btnCancel = new JButton("Cancel");
+        btnExport = new JButton("Export");
+
+        footerPanel.add(btnCancel);
+        footerPanel.add(btnExport);
+
+        add(footerPanel, BorderLayout.SOUTH);
+    }
+
+    private void configureFieldVisibility() {
+
+        // Period fields
+        lblStartPeriod.setVisible(requiresPeriod);
+        txtStartPeriod.setVisible(requiresPeriod);
+
+        lblEndPeriod.setVisible(requiresPeriod);
+        txtEndPeriod.setVisible(requiresPeriod);
+
+        // Employee number field
+        lblEmployeeNumber.setVisible(requiresEmployee);
+        txtEmployeeNumber.setVisible(requiresEmployee);
+    }
+
+    private void setupListeners() {
+
+        btnChooseFile.addActionListener(e -> chooseOutputFile());
+
+        btnCancel.addActionListener(e -> dispose());
+
+        btnExport.addActionListener(e -> validateAndApprove());
+    }
+
+    private void chooseOutputFile() {
+
+        JFileChooser chooser = new JFileChooser();
+
+        chooser.setDialogTitle("Select PDF Output File");
+
+        chooser.setFileFilter(
+                new FileNameExtensionFilter(
+                        "PDF Files (*.pdf)",
+                        "pdf"));
+
+        int result = chooser.showSaveDialog(this);
+
+        if (result == JFileChooser.APPROVE_OPTION) {
+
+            String selectedPath = chooser.getSelectedFile().getAbsolutePath();
+
+            // Auto append .pdf
+            if (!selectedPath.toLowerCase().endsWith(".pdf")) {
+                selectedPath += ".pdf";
+            }
+
+            outputFile = Path.of(selectedPath);
+            txtOutputPath.setText(selectedPath);
+        }
+    }
+
+    private void validateAndApprove() {
+
+        // Validate report period
+        if (requiresPeriod) {
+
+            String start = txtStartPeriod.getText().trim();
+            String end = txtEndPeriod.getText().trim();
+
+            if (start.isEmpty() || end.isEmpty()) {
+                showError("Start and End Period are required.");
+                return;
+            }
+
+            if (!isValidPeriod(start) || !isValidPeriod(end)) {
+                showError("Period must follow YYYY-MM format.");
+                return;
+            }
+        }
+
+        // Validate employee number
+        if (requiresEmployee) {
+
+            String employeeNumber = txtEmployeeNumber.getText().trim();
+
+            if (employeeNumber.isEmpty()) {
+                showError("Employee Number is required.");
+                return;
+            }
+        }
+
+        // Validate PDF path
+        if (outputFile == null) {
+            showError("Please select a PDF output file.");
+            return;
+        }
+
+        approved = true;
+        dispose();
+    }
+
+    private boolean isValidPeriod(String value) {
+        return value.matches("^\\d{4}-(0[1-9]|1[0-2])$");
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                "Validation Error",
+                JOptionPane.ERROR_MESSAGE);
+    }
+
+    public String getStartPeriod() {
+        return txtStartPeriod.getText().trim();
+    }
+
+    public String getEndPeriod() {
+        return txtEndPeriod.getText().trim();
+    }
+
+    public String getEmployeeNumber() {
+        return txtEmployeeNumber.getText().trim();
     }
 
     public Path getOutputFile() {
@@ -62,13 +263,5 @@ public class ReportExportDialog extends JDialog {
 
     public boolean isApproved() {
         return approved;
-    }
-
-    private void chooseOutputFile() {
-        JFileChooser chooser = new JFileChooser();
-        int result = chooser.showSaveDialog(this);
-        if (result == JFileChooser.APPROVE_OPTION) {
-            outputFile = chooser.getSelectedFile().toPath();
-        }
     }
 }
