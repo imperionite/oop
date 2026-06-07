@@ -35,6 +35,7 @@ public class MainFrame extends JFrame {
     private JButton btnUpdate, btnDelete, btnNew, btnView, btnLogout;
     private JButton btnMonthlyReport, btnYearlyReport;
     private JButton btnManageLeaves, btnSubmitLeave;
+    private JButton btnReports;
 
     private String userRole;
     private String loggedInId;
@@ -255,6 +256,9 @@ public class MainFrame extends JFrame {
         btnMonthlyReport = new JButton("Monthly Report");
         btnYearlyReport = new JButton("Yearly Report");
 
+        btnReports = new JButton("Reports");
+        styleButton(btnReports, new Color(52, 152, 219));
+
         String viewText = getProfileButtonText();
         btnView = new JButton(viewText);
 
@@ -276,6 +280,7 @@ public class MainFrame extends JFrame {
         actionPanel.add(btnDelete);
         actionPanel.add(btnMonthlyReport);
         actionPanel.add(btnYearlyReport);
+        actionPanel.add(btnReports);
         actionPanel.add(btnManageLeaves);
         actionPanel.add(btnSubmitLeave);
 
@@ -291,7 +296,6 @@ public class MainFrame extends JFrame {
         };
     }
 
-
     private void setupListeners() {
         btnLogout.addActionListener(e -> {
             this.dispose();
@@ -305,6 +309,8 @@ public class MainFrame extends JFrame {
 
         btnMonthlyReport.addActionListener(e -> handleMonthlyReportAction());
         btnYearlyReport.addActionListener(e -> handleYearlyReportAction());
+
+        btnReports.addActionListener(e -> new ReportCenterFrame().setVisible(true));
 
         btnManageLeaves.addActionListener(e -> {
             new LeaveManagementFrame(loggedInId, userRole).setVisible(true);
