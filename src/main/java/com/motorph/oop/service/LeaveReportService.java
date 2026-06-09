@@ -2,35 +2,120 @@ package com.motorph.oop.service;
 
 import com.motorph.oop.model.LeaveRequest;
 
-import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Collectors;
 
-/**
- * Builds and exports leave request report data.
- */
+
 public class LeaveReportService {
 
-    private static final String TEMPLATE = "reports/leave_summary.jrxml";
-
     private final LeaveRequestService leaveRequestService;
-    private final ReportExportService exportService;
 
     public LeaveReportService() {
-        this(new LeaveRequestService(), new ReportExportService());
+        this.leaveRequestService = new LeaveRequestService();
     }
 
-    public LeaveReportService(LeaveRequestService leaveRequestService,
-                              ReportExportService exportService) {
-        this.leaveRequestService = leaveRequestService;
-        this.exportService = exportService;
-    }
-
-    public List<LeaveRequest> buildRowsForEmployee(String employeeNumber) {
+    /**
+     * Get leave report data for a specific employee
+     * @param employeeNumber Employee ID
+     * @return List of all leave requests for that employee
+     */
+    public List<LeaveRequest> getLeaveReportByEmployee(String employeeNumber) {
         return leaveRequestService.getEmployeeLeaves(employeeNumber);
     }
 
-    public void exportEmployeeLeavePdf(String employeeNumber, Path outputFile) {
-        exportService.exportPdf(TEMPLATE, buildRowsForEmployee(employeeNumber), Map.of(), outputFile);
+    /**
+     * Get leave report data for all PENDING leaves
+     * @return List of pending leave requests
+     */
+    public List<LeaveRequest> getPendingLeaveReport() {
+        return leaveRequestService.getPendingLeaves();
+    }
+
+    /**
+     * Get leave report data for all REVIEWED leaves (APPROVED or REJECTED)
+     * @return List of reviewed leave requests
+     */
+    public List<LeaveRequest> getReviewedLeaveReport() {
+        List<LeaveRequest> allLeaves = leaveRequestService.getAllLeaves();
+        
+        return allLeaves.stream()
+                .filter(leave -> !"PENDING".equalsIgnoreCase(leave.getStatus()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get leave report data filtered by status
+     * @param status Status filter (APPROVED, REJECTED, PENDING)
+     * @return List of leave requests with matching status
+     */
+    public List<LeaveRequest> getLeaveReportByStatus(String status) {
+        return leaveRequestService.getLeavesByStatus(status);
+    }
+
+    /**
+     * Get leave report data for a specific employee with status filter
+     * @param employeeNumber Employee ID
+     * @param status Status filter (null = all statuses)
+     * @return List of filtered leave requests
+     */
+    public List<LeaveRequest> getLeaveReportByEmployeeAndStatus(
+            String employeeNumber, 
+            String status) {
+        
+        List<LeaveRequest> employeeLeaves = leaveRequestService.getEmployeeLeaves(employeeNumber);
+        
+        if (status == null || status.isEmpty() || "ALL".equalsIgnoreCase(status)) {
+            return employeeLeaves;
+        }
+        
+        return employeeLeaves.stream()
+                .filter(leave -> leave.getStatus().equalsIgnoreCase(status))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get leave report data for a specific date range
+     * @param startDate Start date (format: yyyy-MM-dd)
+     * @param endDate End date (format: yyyy-MM-dd)
+     * @return List of leave requests within date range
+     */
+    public List<LeaveRequest> getLeaveReportByDateRange(
+            String startDate, 
+            String endDate) {
+        
+        List<LeaveRequest> allLeaves = leaveRequestService.getAllLeaves();
+        
+        if (startDate == null || endDate == null) {
+            return allLeaves;
+        }
+        
+        java.time.LocalDate start = java.time.LocalDate.parse(startDate);
+        java.time.LocalDate end = java.time.LocalDate.parse(endDate);
+        
+        return allLeaves.stream()
+                .filter(leave -> !leave.getStartDate().isBefore(start) 
+                        && !leave.getEndDate().isAfter(end))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * @return int[] where [0]=PENDING, [1]=APPROVED, [2]=REJECTED
+     */
+    public int[] getLeaveSummaryCounts() {
+        List<LeaveRequest> allLeaves = leaveRequestService.getAllLeaves();
+        
+        int pending = (int) allLeaves.stream()
+                .filter(l -> "PENDING".equalsIgnoreCase(l.getStatus()))
+                .count();
+        
+        int approved = (int) allLeaves.stream()
+                .filter(l -> "APPROVED".equalsIgnoreCase(l.getStatus()))
+                .count();
+        
+        int rejected = (int) allLeaves.stream()
+                .filter(l -> "REJECTED".equalsIgnoreCase(l.getStatus()))
+                .count();
+        
+        return new int[]{pending, approved, rejected};
     }
 }

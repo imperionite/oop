@@ -1,32 +1,30 @@
 package com.motorph.oop.controller;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import com.motorph.oop.model.LeaveRequest;
+import com.motorph.oop.service.LeaveReportService;
 import com.motorph.oop.service.LeaveRequestService;
 import com.motorph.oop.view.LeaveApprovalPanel;
 import com.motorph.oop.view.LeaveHistoryPanel;
 import com.motorph.oop.view.LeaveRequestFormDialog;
 
-import java.time.LocalDate;
-import java.util.List;
-
-/**
- * Controller coordinates View → Service → DAO flow. No business logic.
- */
 public class LeaveRequestController {
 
     private final LeaveRequestService leaveService;
+    private final LeaveReportService reportService;  
 
     public LeaveRequestController() {
         this.leaveService = new LeaveRequestService();
+        this.reportService = new LeaveReportService();  
     }
-
-    // Submit new leave request
+    
     public boolean submitLeaveRequest(String employeeNumber, LeaveRequest leave) {
         leave.setEmployeeNumber(employeeNumber);
         return leaveService.submitLeaveRequest(leave);
     }
 
-    // Get data for views
     public List<LeaveRequest> getEmployeeLeaves(String employeeNumber) {
         return leaveService.getEmployeeLeaves(employeeNumber);
     }
@@ -43,7 +41,6 @@ public class LeaveRequestController {
         return leaveService.getLeaveHistory(employeeNumber);
     }
 
-    // Approval actions
     public void approveLeave(int leaveId, String reviewerUsername) {
         leaveService.approveLeave(leaveId, reviewerUsername);
     }
@@ -59,7 +56,62 @@ public class LeaveRequestController {
         return java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) + 1;
     }
 
-    // View factory methods
+
+    /**
+     * Get leave report data for a specific employee
+     * @param employeeNumber Employee ID
+     * @return List of LeaveRequest objects ready for reporting
+     */
+    public List<LeaveRequest> getLeaveReportByEmployee(String employeeNumber) {
+        return reportService.getLeaveReportByEmployee(employeeNumber);
+    }
+
+    /**
+     * Get leave report data for all PENDING leaves
+     * @return List of pending leave requests
+     */
+    public List<LeaveRequest> getPendingLeaveReport() {
+        return reportService.getPendingLeaveReport();
+    }
+
+    /**
+     * Get leave report data for all REVIEWED leaves (APPROVED or REJECTED)
+     * @return List of reviewed leave requests
+     */
+    public List<LeaveRequest> getReviewedLeaveReport() {
+        return reportService.getReviewedLeaveReport();
+    }
+
+    /**
+     * Get leave report data filtered by status
+     * @param status Status (APPROVED, REJECTED, PENDING)
+     * @return List of leave requests with matching status
+     */
+    public List<LeaveRequest> getLeaveReportByStatus(String status) {
+        return reportService.getLeaveReportByStatus(status);
+    }
+
+    /**
+     * Get leave report data for employee with status filter
+     * @param employeeNumber Employee ID
+     * @param status Status filter (null = all)
+     * @return List of filtered leave requests
+     */
+    public List<LeaveRequest> getLeaveReportByEmployeeAndStatus(
+            String employeeNumber, 
+            String status) {
+        return reportService.getLeaveReportByEmployeeAndStatus(employeeNumber, status);
+    }
+
+    /**
+     * Get leave summary counts (pending, approved, rejected)
+     * @return int array [pending, approved, rejected]
+     */
+    public int[] getLeaveSummaryCounts() {
+        return reportService.getLeaveSummaryCounts();
+    }
+
+    
     public LeaveRequestFormDialog createLeaveRequestDialog(javax.swing.JFrame parent, String employeeNumber) {
         return new LeaveRequestFormDialog(parent, employeeNumber, this);
     }

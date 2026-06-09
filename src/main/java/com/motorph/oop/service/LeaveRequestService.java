@@ -1,17 +1,15 @@
 package com.motorph.oop.service;
 
-import com.motorph.oop.dao.LeaveRequestDaoInterface;
-import com.motorph.oop.dao.H2LeaveRequestDao;
-import com.motorph.oop.model.LeaveRequest;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Business logic layer for Leave Requests. No DB/UI concerns.
- */
+import com.motorph.oop.dao.H2LeaveRequestDao;
+import com.motorph.oop.dao.LeaveRequestDaoInterface;
+import com.motorph.oop.model.LeaveRequest;
+
+
 public class LeaveRequestService {
 
     private final LeaveRequestDaoInterface leaveDao;
@@ -39,7 +37,6 @@ public class LeaveRequestService {
             return false;
         }
 
-        // Set defaults before DAO
         leave.setStatus("PENDING");
         leave.setSubmittedDate(LocalDateTime.now());
         leaveDao.submitLeave(leave);
@@ -72,6 +69,9 @@ public class LeaveRequestService {
         return leaveDao.getAllLeaves();
     }
 
+public List<LeaveRequest> getLeavesByStatus(String status) {
+    return leaveDao.getLeavesByStatus(status);
+}
     public long getTotalApprovedDays(String employeeNumber) {
         return leaveDao.getLeavesByEmployee(employeeNumber).stream()
                 .filter(leave -> "APPROVED".equalsIgnoreCase(leave.getStatus()))
