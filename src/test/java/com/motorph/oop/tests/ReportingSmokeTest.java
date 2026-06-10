@@ -19,7 +19,7 @@ public class ReportingSmokeTest {
         assertNotNull(new LeaveReportService());
     }
 
-    @Disabled("TODO: Enable after all JasperReports templates and exports are implemented.")
+    @Disabled("Enable after all JasperReports templates and exports are implemented.")
     @Test
     void reportingWorkflowExportsAllCoreReports() {
         // TODO: Generate employee, attendance, leave, payroll, and payslip PDFs.

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ReportExportServiceTest {
 
@@ -17,7 +18,55 @@ public class ReportExportServiceTest {
         assertNotNull(new ReportExportService());
     }
 
-    @Disabled("TODO: Enable after JasperReportRunner is implemented.")
+    @Test
+    void throwsExceptionForNullTemplatePath() {
+        ReportExportService service = new ReportExportService();
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.exportPdf(null, List.of(), Map.of(), Path.of("output.pdf"));
+        });
+    }
+
+    @Test
+    void throwsExceptionForBlankTemplatePath() {
+        ReportExportService service = new ReportExportService();
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.exportPdf("   ", List.of(), Map.of(), Path.of("output.pdf"));
+        });
+    }
+
+    @Test
+    void throwsExceptionForNullRows() {
+        ReportExportService service = new ReportExportService();
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.exportPdf("reports/sample.jrxml", null, Map.of(), Path.of("output.pdf"));
+        });
+    }
+
+    @Test
+    void throwsExceptionForNullParameters() {
+        ReportExportService service = new ReportExportService();
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.exportPdf("reports/sample.jrxml", List.of(), null, Path.of("output.pdf"));
+        });
+    }
+
+    @Test
+    void throwsExceptionForNullOutputPath() {
+        ReportExportService service = new ReportExportService();
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.exportPdf("reports/sample.jrxml", List.of(), Map.of(), null);
+        });
+    }
+
+    @Test
+    void throwsExceptionForNonPdfOutputExtension() {
+        ReportExportService service = new ReportExportService();
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.exportPdf("reports/sample.jrxml", List.of(), Map.of(), Path.of("output.txt"));
+        });
+    }
+
+    @Disabled("Enable after JasperReportRunner is implemented.")
     @Test
     void exportsSampleReportPdf() {
         ReportExportService service = new ReportExportService();
