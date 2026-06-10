@@ -173,3 +173,4 @@ public class LeaveReportServiceTest {
         List<LeaveRequest> leaves = reportService.getLeaveReportByDateRange(null, null);
         assertNotNull(leaves);
     }
+}
