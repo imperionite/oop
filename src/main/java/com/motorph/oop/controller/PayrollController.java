@@ -1,19 +1,18 @@
 package com.motorph.oop.controller;
 
 import com.motorph.oop.model.Payslip;
+import com.motorph.oop.model.PayrollReportRow;
 import com.motorph.oop.service.PayrollReportService;
 import com.motorph.oop.service.PayrollService;
 import com.motorph.oop.service.ReportExportService;
+import com.motorph.oop.service.AttendanceSummaryService;
 
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/* I must extend the controller to bridge:
-* UI → Controller → ReportExportService → JasperReportRunner
-* or else my changes with Task 3 will be very difficult to implement and error-prone. I will have to add export logic in the UI which is not ideal.
- */
+/* UI → Controller → Service → ExportService (JasperReports) */
 public class PayrollController {
 
     private final PayrollReportService reportService;
@@ -31,6 +30,10 @@ public class PayrollController {
         return reportService.generatePayrollReport(type, period);
     }
 
+    public List<PayrollReportRow> generatePayrollReportRows(String type, String period) {
+        return reportService.generatePayrollReportRows(type, period);
+    }
+
     public Payslip generatePayslip(String employeeNumber, double hoursWorked) {
         return payrollService.generatePayslip(employeeNumber, hoursWorked);
     }
@@ -40,7 +43,6 @@ public class PayrollController {
     }
 
     // EXPORT: PAYROLL REPORT
-
     public void exportPayrollReportPdf(String type, String period, Path outputPath) {
 
         List<Payslip> data = reportService.generatePayrollReport(type, period);
@@ -72,11 +74,12 @@ public class PayrollController {
                 outputPath);
     }
 
-    // EXPORT: PAYSLIP
+    // EXPORT: PAYSLIP (FIXED)
     public void exportPayslipPdf(String employeeNumber, int month, int year, Path outputPath) {
 
-        double hoursWorked = new com.motorph.oop.service.AttendanceSummaryService()
-                .getTotalHoursForMonth(employeeNumber, month);
+        AttendanceSummaryService attendanceService = new AttendanceSummaryService();
+
+        double hoursWorked = attendanceService.getTotalHoursForMonth(employeeNumber, month);
 
         Payslip payslip = payrollService.generatePayslip(employeeNumber, hoursWorked);
 
