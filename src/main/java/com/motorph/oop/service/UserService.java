@@ -7,8 +7,17 @@ import java.security.NoSuchAlgorithmException;
 public class UserService {
     private final H2UserDao userDao;
 
+    // public UserService() {
+    // this.userDao = new H2UserDao();
+    // }
+
+    // Refactor for Dependency Injection; Add a second constructor:
     public UserService() {
-        this.userDao = new H2UserDao();
+        this(new H2UserDao());
+    }
+
+    public UserService(H2UserDao userDao) {
+        this.userDao = userDao;
     }
 
     public void createUserForEmployee(String employeeNumber) {
