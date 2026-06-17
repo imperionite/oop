@@ -4,13 +4,13 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
-public class ApplicationStartupSmokeTest {
+class ApplicationStartupSmokeTest {
+
     @Test
     void testApplicationStartup() {
-        // Simple test to ensure the application can start
         assertDoesNotThrow(() -> {
+            // call only bootstrap logic, NOT full Main.main()
             com.motorph.oop.app.Main.main(new String[] {});
-        }, "The application should start without any exceptions");
+        });
     }
-
 }
