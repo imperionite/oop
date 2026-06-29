@@ -1,16 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- TODO: Replace this placeholder with the final JasperReports payroll summary template. -->
-<jasperReport name="payroll_summary" pageWidth="595" pageHeight="842" columnWidth="555"
-              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+<jasperReport name="payroll_summary" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail"
+              columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
               xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd">
+    <parameter name="REPORT_TYPE" class="java.lang.String"/>
+    <parameter name="PERIOD" class="java.lang.String"/>
+
+    <field name="employeeNumber" class="java.lang.String"/>
+    <field name="employeeName" class="java.lang.String"/>
+    <field name="status" class="java.lang.String"/>
+    <field name="totalHours" class="java.lang.Double"/>
+    <field name="grossPay" class="java.math.BigDecimal"/>
+    <field name="totalDeductions" class="java.math.BigDecimal"/>
+    <field name="totalBenefits" class="java.math.BigDecimal"/>
+    <field name="netPay" class="java.math.BigDecimal"/>
+
     <title>
-        <band height="40">
+        <band height="70">
             <staticText>
-                <reportElement x="0" y="0" width="555" height="30"/>
+                <reportElement mode="Opaque" x="0" y="0" width="802" height="42" backcolor="#34495E" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="18" isBold="true"/>
+                </textElement>
                 <text><![CDATA[MotorPH Payroll Summary]]></text>
             </staticText>
+            <textField>
+                <reportElement x="0" y="48" width="802" height="18"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA[$P{REPORT_TYPE} + " Report | Period: " + $P{PERIOD}]]></textFieldExpression>
+            </textField>
         </band>
     </title>
+
+    <columnHeader>
+        <band height="26">
+            <staticText><reportElement mode="Opaque" x="0" y="0" width="70" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Emp #]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="70" y="0" width="155" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Name]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="225" y="0" width="75" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Status]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="300" y="0" width="70" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Hours]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="370" y="0" width="105" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Gross]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="475" y="0" width="105" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Deductions]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="580" y="0" width="105" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Benefits]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="685" y="0" width="117" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Net Pay]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="24">
+            <textField><reportElement x="0" y="0" width="70" height="20"/><textFieldExpression><![CDATA[$F{employeeNumber}]]></textFieldExpression></textField>
+            <textField><reportElement x="70" y="0" width="155" height="20"/><textFieldExpression><![CDATA[$F{employeeName}]]></textFieldExpression></textField>
+            <textField><reportElement x="225" y="0" width="75" height="20"/><textFieldExpression><![CDATA[$F{status}]]></textFieldExpression></textField>
+            <textField pattern="#,##0.00"><reportElement x="300" y="0" width="70" height="20"/><textFieldExpression><![CDATA[$F{totalHours}]]></textFieldExpression></textField>
+            <textField pattern="PHP #,##0.00"><reportElement x="370" y="0" width="105" height="20"/><textFieldExpression><![CDATA[$F{grossPay}]]></textFieldExpression></textField>
+            <textField pattern="PHP #,##0.00"><reportElement x="475" y="0" width="105" height="20"/><textFieldExpression><![CDATA[$F{totalDeductions}]]></textFieldExpression></textField>
+            <textField pattern="PHP #,##0.00"><reportElement x="580" y="0" width="105" height="20"/><textFieldExpression><![CDATA[$F{totalBenefits}]]></textFieldExpression></textField>
+            <textField pattern="PHP #,##0.00"><reportElement x="685" y="0" width="117" height="20"/><textElement textAlignment="Right"/><textFieldExpression><![CDATA[$F{netPay}]]></textFieldExpression></textField>
+        </band>
+    </detail>
 </jasperReport>

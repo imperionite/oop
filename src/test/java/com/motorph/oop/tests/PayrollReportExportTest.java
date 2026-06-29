@@ -1,15 +1,18 @@
 package com.motorph.oop.tests;
 
 import com.motorph.oop.model.PayrollReportRow;
+import com.motorph.oop.infrastructure.DatabaseSeeder;
 import com.motorph.oop.service.PayrollReportService;
 import com.motorph.oop.service.PayrollService;
 
 import com.motorph.oop.controller.PayrollController;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -73,9 +76,15 @@ public class PayrollReportExportTest {
         assertNotNull(rows);
     }
 
-    @Disabled("TODO: Enable after payroll JasperReports export method is implemented.")
     @Test
-    void exportsPayrollReportPdf() {
-        // No PDF execution required for Task 3
+    void exportsPayrollReportPdf(@TempDir Path tempDir) throws Exception {
+        DatabaseSeeder.seedAllData();
+        PayrollController controller = new PayrollController();
+        Path output = tempDir.resolve("payroll-summary.pdf");
+
+        controller.exportMonthlyPayrollReportPdf(7, 2024, output);
+
+        assertTrue(Files.exists(output));
+        assertTrue(Files.size(output) > 0);
     }
 }

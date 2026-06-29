@@ -1,6 +1,7 @@
 package com.motorph.oop.controller;
 
 import java.time.LocalDate;
+import java.nio.file.Path;
 import java.util.List;
 
 import com.motorph.oop.model.LeaveRequest;
@@ -109,6 +110,10 @@ public class LeaveRequestController {
      */
     public int[] getLeaveSummaryCounts() {
         return reportService.getLeaveSummaryCounts();
+    }
+
+    public void exportLeaveSummaryReportPdf(LocalDate startDate, LocalDate endDate, Path outputPath) {
+        reportService.exportLeaveSummaryPdf(startDate, endDate, outputPath);
     }
 
     

@@ -1,16 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- TODO: Replace this placeholder with the final JasperReports leave summary template. -->
-<jasperReport name="leave_summary" pageWidth="595" pageHeight="842" columnWidth="555"
-              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+<jasperReport name="leave_summary" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail"
+              columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
               xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd">
+    <parameter name="START_DATE" class="java.lang.String"/>
+    <parameter name="END_DATE" class="java.lang.String"/>
+
+    <field name="id" class="java.lang.Integer"/>
+    <field name="employeeNumber" class="java.lang.String"/>
+    <field name="startDate" class="java.time.LocalDate"/>
+    <field name="endDate" class="java.time.LocalDate"/>
+    <field name="reason" class="java.lang.String"/>
+    <field name="status" class="java.lang.String"/>
+    <field name="reviewedBy" class="java.lang.String"/>
+
     <title>
-        <band height="40">
+        <band height="70">
             <staticText>
-                <reportElement x="0" y="0" width="555" height="30"/>
+                <reportElement mode="Opaque" x="0" y="0" width="802" height="42" backcolor="#34495E" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="18" isBold="true"/>
+                </textElement>
                 <text><![CDATA[MotorPH Leave Summary]]></text>
             </staticText>
+            <textField>
+                <reportElement x="0" y="48" width="802" height="18"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA["Period: " + $P{START_DATE} + " to " + $P{END_DATE}]]></textFieldExpression>
+            </textField>
         </band>
     </title>
+
+    <columnHeader>
+        <band height="26">
+            <staticText><reportElement mode="Opaque" x="0" y="0" width="50" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[ID]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="50" y="0" width="105" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Employee #]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="155" y="0" width="105" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Start]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="260" y="0" width="105" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[End]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="365" y="0" width="230" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Reason]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="595" y="0" width="95" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Status]]></text></staticText>
+            <staticText><reportElement mode="Opaque" x="690" y="0" width="112" height="24" backcolor="#DDE6ED"/><textElement verticalAlignment="Middle"><font isBold="true"/></textElement><text><![CDATA[Reviewed By]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="24">
+            <textField><reportElement x="0" y="0" width="50" height="20"/><textFieldExpression><![CDATA[$F{id}]]></textFieldExpression></textField>
+            <textField><reportElement x="50" y="0" width="105" height="20"/><textFieldExpression><![CDATA[$F{employeeNumber}]]></textFieldExpression></textField>
+            <textField><reportElement x="155" y="0" width="105" height="20"/><textFieldExpression><![CDATA[$F{startDate} == null ? "" : $F{startDate}.toString()]]></textFieldExpression></textField>
+            <textField><reportElement x="260" y="0" width="105" height="20"/><textFieldExpression><![CDATA[$F{endDate} == null ? "" : $F{endDate}.toString()]]></textFieldExpression></textField>
+            <textField><reportElement x="365" y="0" width="230" height="20"/><textFieldExpression><![CDATA[$F{reason}]]></textFieldExpression></textField>
+            <textField><reportElement x="595" y="0" width="95" height="20"/><textFieldExpression><![CDATA[$F{status}]]></textFieldExpression></textField>
+            <textField><reportElement x="690" y="0" width="112" height="20"/><textFieldExpression><![CDATA[$F{reviewedBy} == null ? "" : $F{reviewedBy}]]></textFieldExpression></textField>
+        </band>
+    </detail>
 </jasperReport>

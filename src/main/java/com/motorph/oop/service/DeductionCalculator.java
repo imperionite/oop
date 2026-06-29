@@ -14,7 +14,10 @@ public class DeductionCalculator {
     }
 
     public BigDecimal computeSSS(BigDecimal salary) {
-        JSONArray sssTable = config.getJSONArray("sss");
+        JSONArray sssTable = config.optJSONArray("sss");
+        if (sssTable == null) {
+            return BigDecimal.ZERO;
+        }
         double sal = salary.doubleValue();
         for (int i = 0; i < sssTable.length(); i++) {
             JSONObject bracket = sssTable.getJSONObject(i);
@@ -26,7 +29,10 @@ public class DeductionCalculator {
     }
 
     public BigDecimal computePhilHealth(BigDecimal salary) {
-        JSONArray phTable = config.getJSONArray("philhealth");
+        JSONArray phTable = config.optJSONArray("philhealth");
+        if (phTable == null) {
+            return BigDecimal.ZERO;
+        }
         double sal = salary.doubleValue();
         for (int i = 0; i < phTable.length(); i++) {
             JSONObject bracket = phTable.getJSONObject(i);
@@ -43,7 +49,10 @@ public class DeductionCalculator {
     }
 
     public BigDecimal computePagIbig(BigDecimal salary) {
-        JSONArray pagibigTable = config.getJSONArray("pagibig");
+        JSONArray pagibigTable = config.optJSONArray("pagibig");
+        if (pagibigTable == null) {
+            return BigDecimal.ZERO;
+        }
         double sal = salary.doubleValue();
         double contribution = 0;
         for (int i = 0; i < pagibigTable.length(); i++) {
@@ -57,7 +66,10 @@ public class DeductionCalculator {
     }
 
     public BigDecimal computeTax(BigDecimal taxable) {
-        JSONArray taxTable = config.getJSONArray("withholdingTax");
+        JSONArray taxTable = config.optJSONArray("withholdingTax");
+        if (taxTable == null) {
+            return BigDecimal.ZERO;
+        }
         double ti = taxable.doubleValue();
         for (int i = 0; i < taxTable.length(); i++) {
             JSONObject tier = taxTable.getJSONObject(i);

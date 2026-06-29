@@ -2,12 +2,13 @@
 
 This folder contains JasperReports `.jrxml` templates for the MotorPH reporting module.
 
-Planned templates:
+Implemented templates:
 
 - `employee_directory.jrxml`
 - `attendance_summary.jrxml`
 - `leave_summary.jrxml`
 - `payroll_summary.jrxml`
+- `department_payroll_summary.jrxml`
 - `payslip.jrxml`
 
 Implementation notes:

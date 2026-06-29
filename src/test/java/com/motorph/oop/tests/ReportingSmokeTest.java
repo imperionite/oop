@@ -1,5 +1,10 @@
 package com.motorph.oop.tests;
 
+import com.motorph.oop.controller.AttendanceController;
+import com.motorph.oop.controller.EmployeeController;
+import com.motorph.oop.controller.LeaveRequestController;
+import com.motorph.oop.controller.PayrollController;
+import com.motorph.oop.infrastructure.DatabaseSeeder;
 import com.motorph.oop.model.Employee;
 import com.motorph.oop.model.PayrollReportRow;
 import com.motorph.oop.service.AttendanceReportService;
@@ -9,13 +14,17 @@ import com.motorph.oop.service.EmployeeService;
 import com.motorph.oop.service.LeaveReportService;
 import com.motorph.oop.service.PayrollReportService;
 import com.motorph.oop.service.ReportExportService;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -70,9 +79,37 @@ public class ReportingSmokeTest {
         }
     }
 
-    @Disabled("Enable after all JasperReports templates and exports are implemented.")
     @Test
-    void reportingWorkflowExportsAllCoreReports() {
-        // TODO: Generate employee, attendance, leave, payroll, and payslip PDFs.
+    void reportingWorkflowExportsAllCoreReports(@TempDir Path tempDir) throws Exception {
+        DatabaseSeeder.seedAllData();
+
+        new EmployeeController().exportEmployeeDirectoryReport(tempDir.resolve("employee-directory.pdf"));
+        new AttendanceController().exportAttendanceReportPdf(
+                null,
+                "ADMIN",
+                LocalDate.of(2024, 7, 1),
+                LocalDate.of(2024, 7, 31),
+                tempDir.resolve("attendance-summary.pdf"));
+        new LeaveRequestController().exportLeaveSummaryReportPdf(
+                LocalDate.of(2026, 7, 1),
+                LocalDate.of(2026, 7, 31),
+                tempDir.resolve("leave-summary.pdf"));
+
+        PayrollController payrollController = new PayrollController();
+        payrollController.exportMonthlyPayrollReportPdf(7, 2024, tempDir.resolve("payroll-summary.pdf"));
+        payrollController.exportDepartmentPayrollReportPdf(7, 2024, tempDir.resolve("department-payroll.pdf"));
+        payrollController.exportPayslipPdf("10007", 7, 2024, tempDir.resolve("payslip.pdf"));
+
+        for (String fileName : List.of(
+                "employee-directory.pdf",
+                "attendance-summary.pdf",
+                "leave-summary.pdf",
+                "payroll-summary.pdf",
+                "department-payroll.pdf",
+                "payslip.pdf")) {
+            Path output = tempDir.resolve(fileName);
+            assertTrue(Files.exists(output), fileName + " was not created");
+            assertTrue(Files.size(output) > 0, fileName + " was empty");
+        }
     }
 }

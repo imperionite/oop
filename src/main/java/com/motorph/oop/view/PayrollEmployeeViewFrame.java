@@ -7,6 +7,7 @@ import com.motorph.oop.model.Employee;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class PayrollEmployeeViewFrame extends JFrame {
@@ -84,19 +85,27 @@ public class PayrollEmployeeViewFrame extends JFrame {
             public boolean isCellEditable(int row, int column) {
                 return column == 0; 
             }
+
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                return columnIndex == 0 ? Boolean.class : Object.class;
+            }
         };
 
         employeeTable = new JTable(tableModel);
         employeeTable.setRowHeight(30);
         employeeTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
         employeeTable.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        employeeTable.getColumnModel().getColumn(0).setMaxWidth(70);
 
         // Double-click to open salary calculator
         employeeTable.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (evt.getClickCount() == 2) {
                     int row = employeeTable.rowAtPoint(evt.getPoint());
-                    openSalaryCalculator(row);
+                    if (row >= 0) {
+                        openSalaryCalculator(employeeTable.convertRowIndexToModel(row));
+                    }
                 }
             }
         });
@@ -165,15 +174,34 @@ public class PayrollEmployeeViewFrame extends JFrame {
     }
 
     private void calculateSelectedEmployees() {
-        int[] selectedRows = employeeTable.getSelectedRows();
-        if (selectedRows.length == 0) {
-            JOptionPane.showMessageDialog(this, "Please select employees first!");
+        List<Integer> rowsToCalculate = getCheckedRows();
+
+        if (rowsToCalculate.isEmpty()) {
+            for (int selectedRow : employeeTable.getSelectedRows()) {
+                rowsToCalculate.add(employeeTable.convertRowIndexToModel(selectedRow));
+            }
+        }
+
+        if (rowsToCalculate.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please select one or more employees first!");
             return;
         }
 
-        for (int row : selectedRows) {
+        for (int row : rowsToCalculate) {
             openSalaryCalculator(row);
         }
+    }
+
+    private List<Integer> getCheckedRows() {
+        List<Integer> checkedRows = new ArrayList<>();
+
+        for (int row = 0; row < tableModel.getRowCount(); row++) {
+            if (Boolean.TRUE.equals(tableModel.getValueAt(row, 0))) {
+                checkedRows.add(row);
+            }
+        }
+
+        return checkedRows;
     }
 
     private void openSalaryCalculator(int rowIndex) {
