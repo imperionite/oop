@@ -11,6 +11,7 @@ import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -56,7 +57,10 @@ public class JasperReportRunner {
             JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(rows);
 
             // Fill the report
-            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, dataSource);
+            JasperPrint jasperPrint = JasperFillManager.fillReport(
+                    jasperReport,
+                    new HashMap<>(parameters),
+                    dataSource);
 
             // Export to PDF
             JasperExportManager.exportReportToPdfFile(jasperPrint, outputFile.toString());

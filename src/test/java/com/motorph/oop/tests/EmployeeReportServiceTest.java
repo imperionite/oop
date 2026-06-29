@@ -5,11 +5,12 @@ import com.motorph.oop.service.EmployeeReportService;
 import com.motorph.oop.service.EmployeeReportService.EmployeeDirectoryRow;
 import com.motorph.oop.service.EmployeeService;
 import com.motorph.oop.service.ReportExportService;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -74,30 +75,26 @@ public class EmployeeReportServiceTest {
         assertTrue(service.buildRows().isEmpty());
     }
 
-    @Disabled("TODO: Enable after JasperReportRunner and employee test data are implemented.")
     @Test
-    void testBuildRowsReturnsList() throws Exception {
-        logger.info("Testing employee report row retrieval");
-        Employee employee = new Employee();
-        employee.setEmployeeNumber("10001");
+    void exportDirectoryPdfWritesReportFile(@TempDir Path tempDir) throws Exception {
+        EmployeeService employeeService = mock(EmployeeService.class);
+        when(employeeService.getAllEmployees()).thenReturn(List.of(employee(
+                "10001",
+                "Manuel III",
+                "Garcia",
+                "Chief Executive Officer",
+                "Regular",
+                "NULL",
+                "Valero Carpark Building Valero Street 1227, Makati City",
+                "966-860-270")));
 
-        EmployeeDaoInterface employeeDao = mock(EmployeeDaoInterface.class);
-        when(employeeDao.getAllEmployees()).thenReturn(List.of(employee));
-
-        EmployeeService employeeService = new EmployeeService();
-        useEmployeeDao(employeeService, employeeDao);
         EmployeeReportService service = new EmployeeReportService(employeeService, new ReportExportService());
-        List<Employee> rows = service.buildRows();
+        Path output = tempDir.resolve("employee-directory.pdf");
 
-        assertNotNull(rows);
-        assertEquals(1, rows.size());
-        logger.info("Employee report rows retrieved: {}", rows.size());
-    }
+        service.exportDirectoryPdf(output);
 
-    private void useEmployeeDao(EmployeeService service, EmployeeDaoInterface employeeDao) throws Exception {
-        Field field = EmployeeService.class.getDeclaredField("employeeDao");
-        field.setAccessible(true);
-        field.set(service, employeeDao);
+        assertTrue(Files.exists(output));
+        assertTrue(Files.size(output) > 0);
     }
 
     private Employee employee(String employeeNumber,
