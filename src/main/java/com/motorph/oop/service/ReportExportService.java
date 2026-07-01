@@ -2,13 +2,12 @@ package com.motorph.oop.service;
 
 import com.motorph.oop.infrastructure.JasperReportRunner;
 
+import net.sf.jasperreports.engine.JasperPrint;
+
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Map;
 
-/**
- * Shared service entry point for report exports.
- */
 public class ReportExportService {
 
     private final JasperReportRunner reportRunner;
@@ -22,27 +21,37 @@ public class ReportExportService {
     }
 
     public void exportPdf(String templateResourcePath,
-                          Collection<?> rows,
-                          Map<String, Object> parameters,
-                          Path outputFile) {
+            Collection<?> rows,
+            Map<String, Object> parameters,
+            Path outputFile) {
 
-        // Validation
         if (templateResourcePath == null || templateResourcePath.isBlank()) {
-            throw new IllegalArgumentException("Template path cannot be null or blank.");
+            throw new IllegalArgumentException("Template path cannot be null.");
         }
-        if (rows == null) {
-            throw new IllegalArgumentException("Rows collection cannot be null.");
+
+        if (rows == null || rows.isEmpty()) {
+            throw new IllegalArgumentException("Rows cannot be null or empty.");
         }
+
         if (parameters == null) {
-            throw new IllegalArgumentException("Parameters map cannot be null.");
+            throw new IllegalArgumentException("Parameters cannot be null.");
         }
+
         if (outputFile == null) {
-            throw new IllegalArgumentException("Output path cannot be null.");
-        }
-        if (!outputFile.toString().endsWith(".pdf")) {
-            throw new IllegalArgumentException("Output filename must end with .pdf");
+            throw new IllegalArgumentException("Output file cannot be null.");
         }
 
         reportRunner.exportPdf(templateResourcePath, rows, parameters, outputFile);
+    }
+
+    public JasperPrint generateReport(
+            String templateResourcePath,
+            Collection<?> rows,
+            Map<String, Object> parameters) {
+
+        return reportRunner.generateReport(
+                templateResourcePath,
+                rows,
+                parameters);
     }
 }

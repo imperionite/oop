@@ -24,8 +24,8 @@ public class PayrollReportService {
     }
 
     public PayrollReportService(EmployeeDaoInterface empDao,
-                                AttendanceSummaryService attSummary,
-                                PayrollService payrollService) {
+            AttendanceSummaryService attSummary,
+            PayrollService payrollService) {
         this.empDao = empDao;
         this.attSummary = attSummary;
         this.payrollService = payrollService;
@@ -43,7 +43,10 @@ public class PayrollReportService {
             double totalHours = resolvePayrollHours(type, period, emp.getEmployeeNumber(), targetMonth, targetYear);
 
             if (totalHours > 0) {
-                Payslip payslip = payrollService.generatePayslip(emp.getEmployeeNumber(), totalHours);
+                Payslip payslip = payrollService.generateDetailedPayslip(
+                        emp.getEmployeeNumber(),
+                        targetMonth,
+                        targetYear);
 
                 payslip.setPosition(emp.getPosition());
                 payslip.setStatus(emp.getStatus());
@@ -70,7 +73,10 @@ public class PayrollReportService {
 
             if (totalHours > 0) {
 
-                Payslip payslip = payrollService.generatePayslip(emp.getEmployeeNumber(), totalHours);
+                Payslip payslip = payrollService.generateDetailedPayslip(
+                        emp.getEmployeeNumber(),
+                        targetMonth,
+                        targetYear);
 
                 BigDecimal totalDeductions = payslip.getSssDeduction()
                         .add(payslip.getPhilhealthDeduction())
@@ -85,8 +91,7 @@ public class PayrollReportService {
                         payslip.getGrossSalary(),
                         totalDeductions,
                         emp.getTotalBenefits(),
-                        payslip.getNetPay()
-                );
+                        payslip.getNetPay());
 
                 rows.add(row);
             }
@@ -96,10 +101,10 @@ public class PayrollReportService {
     }
 
     private double resolvePayrollHours(String type,
-                                       String period,
-                                       String employeeNumber,
-                                       int targetMonth,
-                                       int targetYear) {
+            String period,
+            String employeeNumber,
+            int targetMonth,
+            int targetYear) {
         if (type.equalsIgnoreCase("Monthly")) {
             if (period != null && period.matches("\\d{4}-\\d{2}")) {
                 return attSummary.getTotalHoursForMonth(employeeNumber, targetMonth, targetYear);
@@ -114,12 +119,20 @@ public class PayrollReportService {
         List<PayrollReportRow> rows = new ArrayList<>();
 
         for (Employee emp : empDao.getAllEmployees()) {
-            double totalHours = attSummary.getTotalHoursForMonth(emp.getEmployeeNumber(), month, year);
+            double totalHours = attSummary.getTotalHoursForMonth(
+                    emp.getEmployeeNumber(),
+                    month,
+                    year);
+
             if (totalHours <= 0 && !emp.isRegularEmployee()) {
                 continue;
             }
 
-            Payslip payslip = payrollService.generatePayslip(emp.getEmployeeNumber(), totalHours);
+            Payslip payslip = payrollService.generateDetailedPayslip(
+                    emp.getEmployeeNumber(),
+                    month,
+                    year);
+
             BigDecimal totalDeductions = totalDeductions(payslip);
 
             rows.add(new PayrollReportRow(
@@ -140,15 +153,26 @@ public class PayrollReportService {
         Map<String, DepartmentTotals> totalsByDepartment = new LinkedHashMap<>();
 
         for (Employee emp : empDao.getAllEmployees()) {
-            double totalHours = attSummary.getTotalHoursForMonth(emp.getEmployeeNumber(), month, year);
+            double totalHours = attSummary.getTotalHoursForMonth(
+                    emp.getEmployeeNumber(),
+                    month,
+                    year);
+
             if (totalHours <= 0 && !emp.isRegularEmployee()) {
                 continue;
             }
 
-            Payslip payslip = payrollService.generatePayslip(emp.getEmployeeNumber(), totalHours);
+            Payslip payslip = payrollService.generateDetailedPayslip(
+                    emp.getEmployeeNumber(),
+                    month,
+                    year);
+
             String department = deriveDepartment(emp);
 
-            DepartmentTotals totals = totalsByDepartment.computeIfAbsent(department, key -> new DepartmentTotals());
+            DepartmentTotals totals = totalsByDepartment.computeIfAbsent(
+                    department,
+                    key -> new DepartmentTotals());
+
             totals.employeeCount++;
             totals.totalHours += totalHours;
             totals.grossPay = totals.grossPay.add(payslip.getGrossSalary());
