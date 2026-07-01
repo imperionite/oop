@@ -3,13 +3,13 @@ package com.motorph.oop.view;
 import com.motorph.oop.model.*;
 import com.motorph.oop.service.*;
 import com.motorph.oop.controller.LeaveRequestController;
-import com.motorph.oop.dao.AttendanceDaoInterface;
-import com.motorph.oop.dao.H2AttendanceDao;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.List;
+
 import java.time.format.DateTimeFormatter;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.view.JasperViewer;
 
 public class EmployeeDetailFrame extends JFrame {
     private Employee employee;
@@ -97,41 +97,42 @@ public class EmployeeDetailFrame extends JFrame {
         calcPanel.add(new JLabel("Payroll Period: "));
         calcPanel.add(monthBox);
         calcPanel.add(btnCompute);
-        
+
         // EQUEST LEAVE BUTTON - ALL employees can request for THEMSELVES
         JButton btnRequestLeave = new JButton("Request Leave");
         styleComputeButton(btnRequestLeave);
         btnRequestLeave.setBackground(new Color(22, 160, 133));
-        
-        boolean canRequestLeave = !"ADMIN".equalsIgnoreCase(userRole) && 
-                                 employee.getEmployeeNumber().equals(loggedInId);
+
+        boolean canRequestLeave = !"ADMIN".equalsIgnoreCase(userRole) &&
+                employee.getEmployeeNumber().equals(loggedInId);
         btnRequestLeave.setVisible(canRequestLeave);
         btnRequestLeave.setEnabled(canRequestLeave);
-        
+
         btnRequestLeave.addActionListener(e -> {
-            LeaveRequestFormDialog dialog = leaveController.createLeaveRequestDialog(this, employee.getEmployeeNumber());
+            LeaveRequestFormDialog dialog = leaveController.createLeaveRequestDialog(this,
+                    employee.getEmployeeNumber());
             dialog.setVisible(true);
-            
+
             if (dialog.isSubmitted()) {
                 JOptionPane.showMessageDialog(this,
-                    "✅ Leave request submitted successfully!\nStatus: PENDING\nYou will be notified once reviewed by HR.",
-                    "Leave Request Submitted", JOptionPane.INFORMATION_MESSAGE);
+                        "✅ Leave request submitted successfully!\nStatus: PENDING\nYou will be notified once reviewed by HR.",
+                        "Leave Request Submitted", JOptionPane.INFORMATION_MESSAGE);
             }
         });
         calcPanel.add(btnRequestLeave);
-        
+
         // VIEW LEAVE HISTORY BUTTON - ALL employees can view THEIR OWN history
         JButton btnViewHistory = new JButton("View Leave History");
         styleComputeButton(btnViewHistory);
         btnViewHistory.setBackground(new Color(155, 89, 182));
-        
+
         // Include PAYROLL/IT - ALL non-Admin employees see OWN history
-        boolean canViewHistory = !"ADMIN".equalsIgnoreCase(userRole) && 
-                                employee.getEmployeeNumber().equals(loggedInId);
-        
+        boolean canViewHistory = !"ADMIN".equalsIgnoreCase(userRole) &&
+                employee.getEmployeeNumber().equals(loggedInId);
+
         btnViewHistory.setVisible(canViewHistory);
         btnViewHistory.setEnabled(canViewHistory);
-        
+
         btnViewHistory.addActionListener(e -> {
             LeaveHistoryPanel historyPanel = leaveController.createLeaveHistoryPanel(employee.getEmployeeNumber());
             JFrame historyFrame = new JFrame("Leave Request History - " + employee.getFullName());
@@ -143,7 +144,7 @@ public class EmployeeDetailFrame extends JFrame {
             historyFrame.setVisible(true);
         });
         calcPanel.add(btnViewHistory);
-        
+
         content.add(calcPanel);
 
         add(new JScrollPane(content), BorderLayout.CENTER);
@@ -179,36 +180,32 @@ public class EmployeeDetailFrame extends JFrame {
     }
 
     private void runComputation() {
-        AttendanceDaoInterface attDao = new H2AttendanceDao();
-        AttendanceService attService = new AttendanceService();
-        PayrollService payService = new PayrollService();
-        int month = Integer.parseInt(((String) monthBox.getSelectedItem()).substring(0, 2));
-        List<Attendance> monthlyRecords = attDao.getAllAttendance().stream()
-                .filter(a -> a.getEmployeeNumber().equals(employee.getEmployeeNumber()))
-                .filter(a -> a.getDate().getMonthValue() == month).toList();
-        double hours = attService.calculateTotalHours(monthlyRecords);
-        Payslip payslip = payService.calculateMonthlyPayroll(employee, hours);
-        resultArea.setText(String.format(
-                "================================================\n" +
-                        "            PAYROLL SUMMARY REPORT              \n" +
-                        "================================================\n" +
-                        "Employee: %s [%s]\n" +
-                        "Hours Worked: %.2f | Rate: %.2f\n" +
-                        "------------------------------------------------\n" +
-                        "GROSS SALARY:        PHP %,.2f\n" +
-                        "SSS Deduction:       PHP %,.2f\n" +
-                        "PhilHealth:          PHP %,.2f\n" +
-                        "Pag-IBIG:            PHP %,.2f\n" +
-                        "Withholding Tax:     PHP %,.2f\n" +
-                        "------------------------------------------------\n" +
-                        "Total Benefits:      PHP %,.2f\n" +
-                        "NET PAYABLE:         PHP %,.2f\n" +
-                        "================================================",
-                employee.getFullName(), employee.getEmployeeNumber(),
-                hours, employee.getHourlyRate().doubleValue(),
-                payslip.getGrossSalary(), payslip.getSssDeduction(),
-                payslip.getPhilhealthDeduction(), payslip.getPagibigDeduction(),
-                payslip.getTaxDeduction(), employee.getTotalBenefits(), payslip.getNetPay()));
+        try {
+            PayrollService payService = new PayrollService();
+
+            int month = Integer.parseInt(
+                    ((String) monthBox.getSelectedItem()).substring(0, 2));
+
+            int year = java.time.LocalDate.now().getYear();
+
+            JasperPrint jasperPrint = payService.generatePayslipReport(
+                    employee.getEmployeeNumber(),
+                    month,
+                    year);
+
+            JasperViewer viewer = new JasperViewer(jasperPrint, false);
+            viewer.setTitle("Payslip Preview - " + employee.getFullName());
+            viewer.setVisible(true);
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Error generating payslip:\n" + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+
+            ex.printStackTrace();
+        }
     }
 
     private void styleComputeButton(JButton btn) {
